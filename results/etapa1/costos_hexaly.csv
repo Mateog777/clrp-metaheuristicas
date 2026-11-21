@@ -1,0 +1,11 @@
+instancia,n,m,costo_hexaly,costo_nuestro,diferencia,depositos_abiertos,rutas,verif_propio,verif_oficial
+mock_medium_loose,640,21,56457.5200,56457.5200,7.28e-12,14,114,True,True
+mock_medium_moderate,820,26,73582.5200,73582.5200,1.46e-11,21,131,True,True
+mock_medium_tight,900,28,64802.8400,64802.8400,0.00e+00,26,130,True,True
+mock_small_asym_depot_binding,300,12,37436.3200,37436.3200,0.00e+00,12,65,True,True
+mock_small_asym_vehicle_binding,340,14,41559.4000,41559.4000,0.00e+00,14,77,True,True
+mock_small_consolidation,90,5,16271.0500,16271.0500,0.00e+00,3,13,True,True
+mock_small_loose,220,11,29600.4700,29600.4700,0.00e+00,7,49,True,True
+mock_small_loose_clustered,240,12,23730.6300,23730.6300,0.00e+00,5,64,True,True
+mock_small_moderate,320,14,40181.4400,40181.4400,0.00e+00,11,71,True,True
+mock_small_tight,360,15,41676.9700,41676.9700,0.00e+00,13,72,True,True
