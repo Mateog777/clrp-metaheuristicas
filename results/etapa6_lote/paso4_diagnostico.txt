@@ -1,0 +1,1 @@
+no hay instancias en data\diagnostico con los nombres pedidos

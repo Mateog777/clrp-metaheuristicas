@@ -1,0 +1,8 @@
+Lote etapa 6 - inicio 23/11/2026  2:35:10.75 
+Paso 1 (pruebas_vns.py): codigo 0 
+Paso 2 (instancias de diagnostico): codigo 1 
+Paso 3 (desarrollo): codigo 0 
+Paso 4 (diagnostico): codigo 1 
+Paso 5 (exploracion): codigo 0 
+Paso 6 (tabu en diagnostico, opcional): codigo 1 
+Lote etapa 6 - fin 23/11/2026  3:36:59.26 

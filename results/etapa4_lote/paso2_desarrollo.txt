@@ -1,0 +1,27 @@
+Numba disponible: True | semillas [2026, 1, 2] | 60 s por corrida (medianas: 60 s) | hormigas 20, alpha 1, beta 2, rho 0.05 | VND cada 10 iteraciones
+Compilando núcleos...
+
+=== mock_small_consolidation (n=90, m=5) | Hexaly 16271.05 | constructiva 22102.75 (+35.84 %) | 60 s
+   VND (línea base): +9.80 %, +5.33 %, +11.37 %
+   ACO puro        semilla  2026:   16993.65 (+4.44 %) | 27709 it. (2.2 ms/it. sin VND), mejor a los 31.9 s | dep. 3/3 | VND 0 | entropía < 0.2 en it. 70 | descartadas 0 | propio True, oficial True
+   ACO puro        semilla     1:   16885.85 (+3.78 %) | 25876 it. (2.3 ms/it. sin VND), mejor a los 7.4 s | dep. 3/3 | VND 0 | entropía < 0.2 en it. 74 | descartadas 0 | propio True, oficial True
+   ACO puro        semilla     2:   17002.45 (+4.50 %) | 25236 it. (2.4 ms/it. sin VND), mejor a los 46.7 s | dep. 3/3 | VND 0 | entropía < 0.2 en it. 71 | descartadas 0 | propio True, oficial True
+   ACO memetico    semilla  2026:   16487.95 (+1.33 %) | 16819 it. (2.2 ms/it. sin VND), mejor a los 16.1 s | dep. 3/3 | VND 1681 | entropía < 0.2 en it. 70 | descartadas 0 | propio True, oficial True
+   ACO memetico    semilla     1:   16550.25 (+1.72 %) | 15740 it. (2.4 ms/it. sin VND), mejor a los 1.2 s | dep. 3/3 | VND 1574 | entropía < 0.2 en it. 89 | descartadas 0 | propio True, oficial True
+   ACO memetico    semilla     2:   16405.45 (+0.83 %) | 14578 it. (2.5 ms/it. sin VND), mejor a los 44.8 s | dep. 3/3 | VND 1457 | entropía < 0.2 en it. 67 | descartadas 0 | propio True, oficial True
+
+=== mock_small_loose (n=220, m=11) | Hexaly 29600.47 | constructiva 35860.54 (+21.15 %) | 60 s
+   VND (línea base): +7.81 %, +8.17 %, +8.77 %
+   ACO puro        semilla  2026:   30566.57 (+3.26 %) | 8392 it. (7.2 ms/it. sin VND), mejor a los 59.2 s | dep. 7/7 | VND 0 | entropía < 0.2 en it. 130 | descartadas 0 | propio True, oficial True
+   ACO puro        semilla     1:   31273.59 (+5.65 %) | 7164 it. (8.4 ms/it. sin VND), mejor a los 42.7 s | dep. 6/7 | VND 0 | entropía < 0.2 en it. 112 | descartadas 0 | propio True, oficial True
+   ACO puro        semilla     2:   30778.69 (+3.98 %) | 8253 it. (7.3 ms/it. sin VND), mejor a los 29.7 s | dep. 6/7 | VND 0 | entropía < 0.2 en it. 138 | descartadas 0 | propio True, oficial True
+   ACO memetico    semilla  2026:   29604.55 (+0.01 %) | 3989 it. (5.4 ms/it. sin VND), mejor a los 25.5 s | dep. 6/7 | VND 398 | entropía < 0.2 en it. 98 | descartadas 0 | propio True, oficial True
+   ACO memetico    semilla     1:   29616.94 (+0.06 %) | 6810 it. (3.4 ms/it. sin VND), mejor a los 4.3 s | dep. 6/7 | VND 681 | entropía < 0.2 en it. 89 | descartadas 0 | propio True, oficial True
+   ACO memetico    semilla     2:   29221.75 (-1.28 %) | 7084 it. (3.4 ms/it. sin VND), mejor a los 23.3 s | dep. 6/7 | VND 708 | entropía < 0.2 en it. 80 | descartadas 0 | propio True, oficial True
+
+Reproducción de la primera corrida con 16819 iteraciones y 1681 llamadas al VND: OK, idéntica (43.8 s)
+
+Resultados en results\etapa4\aco.csv; trazas, figuras y tabla en results\etapa4
+
+======================================================================
+Comprobaciones: OK

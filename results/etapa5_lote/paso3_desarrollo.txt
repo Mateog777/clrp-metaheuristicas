@@ -1,0 +1,29 @@
+Numba disponible: True | semillas [2026, 1, 2] | 60 s por corrida (medianas: 60 s) | permanencia (7, 15), sin mejora 500, depósitos cada 50, mu 10
+Compilando núcleos...
+
+=== mock_small_consolidation (n=90, m=5) | Hexaly 16271.05 | constructiva 22102.75 (+35.84 %) | 60 s
+   VND (línea base): +9.80 %, +5.33 %, +11.37 %
+   tabú adaptativa semilla  2026:   16585.75 (+1.93 %) | 64668 it. (1078/s), mejor a los 21.9 s | dep. 3/3 | infactibles 62 % (racha media 29.7) | config. dep. 18 | propio True, oficial True
+   tabú adaptativa semilla     1:   16543.65 (+1.68 %) | 65943 it. (1099/s), mejor a los 22.0 s | dep. 3/3 | infactibles 66 % (racha media 34.5) | config. dep. 19 | propio True, oficial True
+   tabú adaptativa semilla     2:   16532.65 (+1.61 %) | 70262 it. (1171/s), mejor a los 28.2 s | dep. 3/3 | infactibles 65 % (racha media 32.4) | config. dep. 19 | propio True, oficial True
+   tabú estricta   semilla  2026:   16373.85 (+0.63 %) | 66040 it. (1101/s), mejor a los 28.9 s | dep. 3/3 | infactibles 0 % (racha media 66040.0) | config. dep. 16 | propio True, oficial True
+   tabú estricta   semilla     1:   16480.35 (+1.29 %) | 74187 it. (1236/s), mejor a los 58.5 s | dep. 3/3 | infactibles 0 % (racha media 74187.0) | config. dep. 16 | propio True, oficial True
+   tabú estricta   semilla     2:   16375.45 (+0.64 %) | 70905 it. (1182/s), mejor a los 13.6 s | dep. 3/3 | infactibles 0 % (racha media 70905.0) | config. dep. 16 | propio True, oficial True
+
+=== mock_small_loose (n=220, m=11) | Hexaly 29600.47 | constructiva 35860.54 (+21.15 %) | 60 s
+   VND (línea base): +7.81 %, +8.17 %, +8.77 %
+   tabú adaptativa semilla  2026:   29428.45 (-0.58 %) | 29038 it. (484/s), mejor a los 8.2 s | dep. 6/7 | infactibles 50 % (racha media 14.9) | config. dep. 60 | propio True, oficial True
+   tabú adaptativa semilla     1:   29829.15 (+0.77 %) | 30943 it. (516/s), mejor a los 26.8 s | dep. 6/7 | infactibles 67 % (racha media 21.0) | config. dep. 65 | propio True, oficial True
+   tabú adaptativa semilla     2:   29490.52 (-0.37 %) | 33728 it. (562/s), mejor a los 23.8 s | dep. 5/7 | infactibles 52 % (racha media 14.1) | config. dep. 38 | propio True, oficial True
+   tabú estricta   semilla  2026:   30351.02 (+2.54 %) | 37649 it. (627/s), mejor a los 50.7 s | dep. 5/7 | infactibles 0 % (racha media 37649.0) | config. dep. 69 | propio True, oficial True
+   tabú estricta   semilla     1:   30039.94 (+1.49 %) | 40184 it. (670/s), mejor a los 59.5 s | dep. 6/7 | infactibles 0 % (racha media 40184.0) | config. dep. 80 | propio True, oficial True
+   tabú estricta   semilla     2:   30187.55 (+1.98 %) | 36026 it. (600/s), mejor a los 29.3 s | dep. 6/7 | infactibles 0 % (racha media 36026.0) | config. dep. 76 | propio True, oficial True
+
+Línea base de la etapa 2: 6 de 6 costos del VND idénticos
+
+Reproducción de la primera corrida adaptativa con 64668 iteraciones: OK, idéntica (39.9 s)
+
+Resultados en results\etapa5\tabu.csv; trazas, figuras y tabla en results\etapa5
+
+======================================================================
+Comprobaciones: OK

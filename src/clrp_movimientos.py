@@ -298,8 +298,17 @@ def mejor_relocate(E, I, vecinos, orden, lambdas, estricto, primera_mejora, anch
     Devuelve (valor, c, r2, j, d2, d_costo, d_Q, d_W, d_V) del mejor
     movimiento con valor < -EPS_MEJORA, o c = -1 si ninguno mejora. Con
     primera_mejora=True devuelve el primero que mejora.
+
+    Rendimiento (T1, etapa 5): las fórmulas de delta_relocate están escritas
+    aquí en línea, con el mismo orden de operaciones, porque llamar a una
+    función compilada con los arreglos del estado cuesta 120-160 ns por
+    movimiento (Numba ajusta el conteo de referencias de cada arreglo) y en
+    línea cuesta unos 10 ns. Los resultados son idénticos (pruebas_tabu.py,
+    parte A).
     """
-    largo, dep_ruta, ruta_de, pos_de = E[1], E[2], E[6], E[7]
+    rutas, largo, dep_ruta, carga_ruta = E[0], E[1], E[2], E[3]
+    ruta_de, pos_de, carga_dep, nrutas_dep = E[6], E[7], E[8], E[9]
+    D, q, f, W, V, Q, g = I[0], I[1], I[2], I[3], I[4], I[5], I[6]
     mejor_val = -EPS_MEJORA
     m_c, m_r2, m_j, m_d2 = -1, -1, -1, -1
     m_dc, m_dq, m_dw, m_dv = 0.0, 0, 0, 0
@@ -307,11 +316,19 @@ def mejor_relocate(E, I, vecinos, orden, lambdas, estricto, primera_mejora, anch
     for idx in range(orden.shape[0]):
         c = orden[idx]
         r1 = ruta_de[c]
+        i = pos_de[c]
+        d1 = dep_ruta[r1]
+        qc = q[c]
+        p = rutas[r1, i - 1]
+        s = rutas[r1, i + 1]
+        vacia = largo[r1] == 1                   # la ruta de origen quedaría sin clientes
+        quitar = D[p, s] - D[p, c] - D[c, s]
+        cr1 = carga_ruta[r1]
         for t in range(-1, 2 * K):
             if t == -1:                          # ruta nueva en el depósito de c
-                if largo[r1] == 1:
+                if vacia:
                     continue                     # ya está sola: no cambiaría nada
-                r2, j, d2 = -1, 0, dep_ruta[r1]
+                r2, j, d2 = -1, 0, d1
             else:
                 v = vecinos[c, t // 2]
                 r2 = ruta_de[v]
@@ -319,8 +336,52 @@ def mejor_relocate(E, I, vecinos, orden, lambdas, estricto, primera_mejora, anch
                 d2 = -1
                 if r2 != r1 and largo[r2] + 1 > ancho - 2:
                     continue                     # la ruta destino no cabe en la fila
-            dc, dq, dw, dv = delta_relocate(c, r2, j, d2, E, I)
-            val = _valor(dc, dq, dw, dv, lambdas, estricto)
+            # --- delta (fórmulas de delta_relocate) ---
+            if r2 == r1:                         # misma ruta: no cambian cargas ni rutas
+                if j == i or j == i + 1:
+                    continue                     # el cliente queda donde estaba
+                a = rutas[r1, j - 1]
+                b = rutas[r1, j]
+                dc = (D[p, s] - D[p, c] - D[c, s]) + (D[a, c] + D[c, b] - D[a, b])
+                dq, dw, dv = 0, 0, 0
+            else:
+                nueva = r2 < 0
+                dd = d2 if nueva else dep_ruta[r2]   # depósito destino
+                dc = quitar
+                if nueva:
+                    dc += D[dd, c] + D[c, dd] + g
+                else:
+                    a = rutas[r2, j - 1]
+                    b = rutas[r2, j]
+                    dc += D[a, c] + D[c, b] - D[a, b]
+                if vacia:
+                    dc -= g
+                    if d1 != dd and nrutas_dep[d1] == 1:
+                        dc -= f[d1]
+                if nrutas_dep[dd] == 0:
+                    dc += f[dd]
+                carga2 = 0 if nueva else carga_ruta[r2]
+                dq = (_exceso(cr1 - qc, Q) - _exceso(cr1, Q)
+                      + _exceso(carga2 + qc, Q) - _exceso(carga2, Q))
+                dw = 0
+                if d1 != dd:
+                    dw = (_exceso(carga_dep[d1] - qc, W[d1]) - _exceso(carga_dep[d1], W[d1])
+                          + _exceso(carga_dep[dd] + qc, W[dd]) - _exceso(carga_dep[dd], W[dd]))
+                pierde = -1 if vacia else 0
+                gana = 1 if nueva else 0
+                if d1 == dd:
+                    nn = nrutas_dep[d1]
+                    dv = _exceso(nn + pierde + gana, V[d1]) - _exceso(nn, V[d1])
+                else:
+                    dv = (_exceso(nrutas_dep[d1] + pierde, V[d1]) - _exceso(nrutas_dep[d1], V[d1])
+                          + _exceso(nrutas_dep[dd] + gana, V[dd]) - _exceso(nrutas_dep[dd], V[dd]))
+            # --- valor (regla de _valor) ---
+            if estricto:
+                if dq > 0 or dw > 0 or dv > 0:
+                    continue
+                val = dc
+            else:
+                val = dc + lambdas[0] * dq + lambdas[1] * dw + lambdas[2] * dv
             if val < mejor_val:
                 mejor_val = val
                 m_c, m_r2, m_j, m_d2 = c, r2, j, d2
@@ -469,14 +530,23 @@ def mejor_swap(E, I, vecinos, orden, lambdas, estricto, primera_mejora):
     de v (c queda justo antes de v) y con el siguiente de v (c queda justo
     después). Se omiten los depósitos y el propio c.
     Devuelve (valor, c, d, d_costo, d_Q, d_W, d_V) con c = -1 si ninguno mejora.
+    Las fórmulas de delta_swap están en línea (T1, ver mejor_relocate).
     """
-    rutas, ruta_de, pos_de = E[0], E[6], E[7]
+    rutas, dep_ruta, carga_ruta = E[0], E[2], E[3]
+    ruta_de, pos_de, carga_dep = E[6], E[7], E[8]
+    D, q, W, Q = I[0], I[1], I[3], I[5]
     m = I[2].shape[0]                            # los nodos < m son depósitos
     mejor_val = -EPS_MEJORA
     m_c, m_d = -1, -1
     m_dc, m_dq, m_dw, m_dv = 0.0, 0, 0, 0
     for idx in range(orden.shape[0]):
         c = orden[idx]
+        r1 = ruta_de[c]
+        i = pos_de[c]
+        p1 = rutas[r1, i - 1]
+        s1 = rutas[r1, i + 1]
+        qc = q[c]
+        d1 = dep_ruta[r1]
         for t in range(vecinos.shape[1]):
             v = vecinos[c, t]
             rv = ruta_de[v]
@@ -490,12 +560,45 @@ def mejor_swap(E, I, vecinos, orden, lambdas, estricto, primera_mejora):
                     d = rutas[rv, kv + 1]        # siguiente de v
                 if d < m or d == c:
                     continue
-                dc, dq, dw, dv = delta_swap(c, d, E, I)
-                val = _valor(dc, dq, dw, dv, lambdas, estricto)
+                k = pos_de[d]                    # d está en la ruta rv
+                if rv == r1:                     # misma ruta (caso A de delta_swap)
+                    x, y, ix, ky = c, d, i, k
+                    if ix > ky:                  # x va antes que y
+                        x, y = y, x
+                        ix, ky = ky, ix
+                    a1 = rutas[r1, ix - 1]
+                    b2 = rutas[r1, ky + 1]
+                    if ky == ix + 1:             # contiguos
+                        dc = D[a1, y] + D[y, x] + D[x, b2] - D[a1, x] - D[x, y] - D[y, b2]
+                    else:
+                        b1 = rutas[r1, ix + 1]
+                        a2 = rutas[r1, ky - 1]
+                        dc = (D[a1, y] + D[y, b1] - D[a1, x] - D[x, b1]) + \
+                             (D[a2, x] + D[x, b2] - D[a2, y] - D[y, b2])
+                    dq, dw = 0, 0
+                else:                            # rutas distintas (caso B)
+                    p2 = rutas[rv, k - 1]
+                    s2 = rutas[rv, k + 1]
+                    dc = (D[p1, d] + D[d, s1] - D[p1, c] - D[c, s1]) + \
+                         (D[p2, c] + D[c, s2] - D[p2, d] - D[d, s2])
+                    qd = q[d]
+                    dq = (_exceso(carga_ruta[r1] - qc + qd, Q) - _exceso(carga_ruta[r1], Q)
+                          + _exceso(carga_ruta[rv] - qd + qc, Q) - _exceso(carga_ruta[rv], Q))
+                    dw = 0
+                    d2 = dep_ruta[rv]
+                    if d1 != d2:                 # los clientes cambian de depósito
+                        dw = (_exceso(carga_dep[d1] - qc + qd, W[d1]) - _exceso(carga_dep[d1], W[d1])
+                              + _exceso(carga_dep[d2] - qd + qc, W[d2]) - _exceso(carga_dep[d2], W[d2]))
+                if estricto:
+                    if dq > 0 or dw > 0:
+                        continue
+                    val = dc
+                else:
+                    val = dc + lambdas[0] * dq + lambdas[1] * dw + lambdas[2] * 0
                 if val < mejor_val:
                     mejor_val = val
                     m_c, m_d = c, d
-                    m_dc, m_dq, m_dw, m_dv = dc, dq, dw, dv
+                    m_dc, m_dq, m_dw, m_dv = dc, dq, dw, 0
                     if primera_mejora:
                         return mejor_val, m_c, m_d, m_dc, m_dq, m_dw, m_dv
     return mejor_val, m_c, m_d, m_dc, m_dq, m_dw, m_dv
@@ -586,7 +689,8 @@ def mejor_2opt(E, I, vecinos, orden, lambdas, estricto, primera_mejora):
     después de x_a; invertir a..b-1 crea la misma arista dejando el tramo antes.
     Devuelve (valor, r, i, k, d_costo, 0, 0, 0) con r = -1 si ninguno mejora.
     """
-    ruta_de, pos_de = E[6], E[7]
+    rutas, ruta_de, pos_de = E[0], E[6], E[7]
+    D = I[0]
     mejor_val = -EPS_MEJORA
     m_r, m_i, m_k = -1, -1, -1
     m_dc = 0.0
@@ -606,8 +710,15 @@ def mejor_2opt(E, I, vecinos, orden, lambdas, estricto, primera_mejora):
                 k = b if opcion == 0 else b - 1
                 if i >= k:
                     continue                     # tramo de un solo nodo: no cambia nada
-                dc = delta_2opt(r, i, k, E, I)[0]
-                val = _valor(dc, 0, 0, 0, lambdas, estricto)
+                x0 = rutas[r, i - 1]             # fórmula de delta_2opt en línea (T1)
+                xi = rutas[r, i]
+                xk = rutas[r, k]
+                x1 = rutas[r, k + 1]
+                dc = D[x0, xk] + D[xi, x1] - D[x0, xi] - D[xk, x1]
+                if estricto:
+                    val = dc
+                else:
+                    val = dc + lambdas[0] * 0 + lambdas[1] * 0 + lambdas[2] * 0
                 if val < mejor_val:
                     mejor_val = val
                     m_r, m_i, m_k = r, i, k
@@ -807,7 +918,9 @@ def mejor_2opt_estrella(E, I, vecinos, orden, lambdas, estricto, primera_mejora,
       (i, k) = (pc-1, pv): r2 queda … v, c, … (v seguido de la cola de r1 desde c)
     Devuelve (valor, r1, i, r2, k, d_costo, d_Q, d_W, d_V) con r1 = -1 si ninguno mejora.
     """
-    largo, ruta_de, pos_de = E[1], E[6], E[7]
+    rutas, largo, dep_ruta, carga_ruta, carga_pref = E[0], E[1], E[2], E[3], E[5]
+    ruta_de, pos_de, carga_dep, nrutas_dep = E[6], E[7], E[8], E[9]
+    D, f, W, V, Q, g = I[0], I[2], I[3], I[4], I[5], I[6]
     mejor_val = -EPS_MEJORA
     m_r1, m_i, m_r2, m_k = -1, -1, -1, -1
     m_dc, m_dq, m_dw, m_dv = 0.0, 0, 0, 0
@@ -828,8 +941,53 @@ def mejor_2opt_estrella(E, I, vecinos, orden, lambdas, estricto, primera_mejora,
                 k = pv - 1 if opcion == 0 else pv
                 if i + L2 - k > ancho - 2 or k + L1 - i > ancho - 2:
                     continue                     # alguna ruta nueva no cabe en la fila
-                dc, dq, dw, dv = delta_2opt_estrella(r1, i, r2, k, E, I)
-                val = _valor(dc, dq, dw, dv, lambdas, estricto)
+                # --- fórmulas de delta_2opt_estrella en línea (T1) ---
+                d1 = dep_ruta[r1]
+                d2 = dep_ruta[r2]
+                a = rutas[r1, i]                 # x_i (d1 si i = 0)
+                u = rutas[r2, k]                 # y_k (d2 si k = 0)
+                vacia_b = i == L1
+                vacia_e = k == L2
+                b_ini, b_fin = rutas[r1, i + 1], rutas[r1, L1]
+                e_ini, e_fin = rutas[r2, k + 1], rutas[r2, L2]
+                g1 = D[a, d1] if vacia_e else D[a, e_ini] + D[e_fin, d1]
+                g2 = D[u, d2] if vacia_b else D[u, b_ini] + D[b_fin, d2]
+                g3 = D[a, d1] if vacia_b else D[a, b_ini] + D[b_fin, d1]
+                g4 = D[u, d2] if vacia_e else D[u, e_ini] + D[e_fin, d2]
+                dc = g1 + g2 - g3 - g4
+                vacia1 = i + (L2 - k) == 0
+                vacia2 = k + (L1 - i) == 0
+                if vacia1:
+                    dc -= g
+                    if d1 != d2 and nrutas_dep[d1] == 1:
+                        dc -= f[d1]
+                if vacia2:
+                    dc -= g
+                    if d1 != d2 and nrutas_dep[d2] == 1:
+                        dc -= f[d2]
+                cola_b = carga_ruta[r1] - carga_pref[r1, i]
+                cola_e = carga_ruta[r2] - carga_pref[r2, k]
+                nueva1 = carga_pref[r1, i] + cola_e
+                nueva2 = carga_pref[r2, k] + cola_b
+                dq = (_exceso(nueva1, Q) + _exceso(nueva2, Q)
+                      - _exceso(carga_ruta[r1], Q) - _exceso(carga_ruta[r2], Q))
+                dw = 0
+                pierde1 = -1 if vacia1 else 0
+                pierde2 = -1 if vacia2 else 0
+                if d1 != d2:
+                    dw = (_exceso(carga_dep[d1] + cola_e - cola_b, W[d1]) - _exceso(carga_dep[d1], W[d1])
+                          + _exceso(carga_dep[d2] + cola_b - cola_e, W[d2]) - _exceso(carga_dep[d2], W[d2]))
+                    dv = (_exceso(nrutas_dep[d1] + pierde1, V[d1]) - _exceso(nrutas_dep[d1], V[d1])
+                          + _exceso(nrutas_dep[d2] + pierde2, V[d2]) - _exceso(nrutas_dep[d2], V[d2]))
+                else:
+                    nn = nrutas_dep[d1]
+                    dv = _exceso(nn + pierde1 + pierde2, V[d1]) - _exceso(nn, V[d1])
+                if estricto:
+                    if dq > 0 or dw > 0 or dv > 0:
+                        continue
+                    val = dc
+                else:
+                    val = dc + lambdas[0] * dq + lambdas[1] * dw + lambdas[2] * dv
                 if val < mejor_val:
                     mejor_val = val
                     m_r1, m_i, m_r2, m_k = r1, i, r2, k

@@ -1,0 +1,25 @@
+Numba disponible: True | semillas [2026, 1, 2] | 60 s por corrida (medianas: 60 s) | hormigas 20, alpha 1, beta 2, rho 0.05 | VND cada 10 iteraciones
+Compilando núcleos...
+
+=== mock_small_consolidation (n=90, m=5) | Hexaly 16271.05 | constructiva 22102.75 (+35.84 %) | 60 s
+   VND (línea base): +9.80 %, +5.33 %, +11.37 %
+   ACO puro_rd     semilla  2026:   17104.65 (+5.12 %) | 37422 it. (1.6 ms/it. sin VND), mejor a los 46.5 s | dep. 3/3 | VND 0 | entropía < 0.2 en it. 321 | descartadas 0 | propio True, oficial True
+   ACO puro_rd     semilla     1:   16986.75 (+4.40 %) | 23358 it. (2.6 ms/it. sin VND), mejor a los 14.4 s | dep. 3/3 | VND 0 | entropía < 0.2 en it. 334 | descartadas 0 | propio True, oficial True
+   ACO puro_rd     semilla     2:   17051.75 (+4.80 %) | 25939 it. (2.3 ms/it. sin VND), mejor a los 34.1 s | dep. 3/3 | VND 0 | entropía < 0.2 en it. 333 | descartadas 0 | propio True, oficial True
+   ACO memetico_rd semilla  2026:   16674.65 (+2.48 %) | 15210 it. (2.3 ms/it. sin VND), mejor a los 1.4 s | dep. 3/3 | VND 1520 | entropía < 0.2 en it. 321 | descartadas 0 | propio True, oficial True
+   ACO memetico_rd semilla     1:   16458.75 (+1.15 %) | 15950 it. (2.3 ms/it. sin VND), mejor a los 31.0 s | dep. 3/3 | VND 1595 | entropía < 0.2 en it. 322 | descartadas 0 | propio True, oficial True
+   ACO memetico_rd semilla     2:   16604.05 (+2.05 %) | 15100 it. (2.3 ms/it. sin VND), mejor a los 51.7 s | dep. 3/3 | VND 1510 | entropía < 0.2 en it. 324 | descartadas 0 | propio True, oficial True
+
+=== mock_small_loose (n=220, m=11) | Hexaly 29600.47 | constructiva 35860.54 (+21.15 %) | 60 s
+   VND (línea base): +7.81 %, +8.17 %, +8.77 %
+   ACO puro_rd     semilla  2026:   30485.34 (+2.99 %) | 11618 it. (5.2 ms/it. sin VND), mejor a los 37.8 s | dep. 7/7 | VND 0 | entropía < 0.2 en it. 508 | descartadas 0 | propio True, oficial True
+   ACO puro_rd     semilla     1:   30788.34 (+4.01 %) | 12156 it. (4.9 ms/it. sin VND), mejor a los 23.3 s | dep. 7/7 | VND 0 | entropía < 0.2 en it. 451 | descartadas 0 | propio True, oficial True
+   ACO puro_rd     semilla     2:   30445.04 (+2.85 %) | 16508 it. (3.6 ms/it. sin VND), mejor a los 34.3 s | dep. 7/7 | VND 0 | entropía < 0.2 en it. 428 | descartadas 0 | propio True, oficial True
+   ACO memetico_rd semilla  2026:   29528.95 (-0.24 %) | 7200 it. (3.3 ms/it. sin VND), mejor a los 33.4 s | dep. 6/7 | VND 720 | entropía < 0.2 en it. 385 | descartadas 0 | propio True, oficial True
+   ACO memetico_rd semilla     1:   29539.45 (-0.21 %) | 7085 it. (3.3 ms/it. sin VND), mejor a los 11.6 s | dep. 6/7 | VND 708 | entropía < 0.2 en it. 446 | descartadas 0 | propio True, oficial True
+   ACO memetico_rd semilla     2:   29583.35 (-0.06 %) | 7404 it. (3.3 ms/it. sin VND), mejor a los 39.5 s | dep. 6/7 | VND 740 | entropía < 0.2 en it. 374 | descartadas 0 | propio True, oficial True
+
+Resultados en results\etapa4_r3b\aco.csv; trazas, figuras y tabla en results\etapa4_r3b
+
+======================================================================
+Comprobaciones: OK

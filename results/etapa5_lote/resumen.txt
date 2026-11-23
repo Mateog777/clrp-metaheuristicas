@@ -1,0 +1,9 @@
+Lote etapa 5 - inicio 22/11/2026 18:29:03.06 
+Paso 1 (pruebas_tabu.py): codigo 0 
+Paso 2a (pruebas_movimientos.py): codigo 0 
+Paso 2b (pruebas_vnd.py): codigo 0 
+Paso 3 (desarrollo): codigo 0 
+Paso 4 (exploracion pequenas): codigo 1 
+Paso 5 (exploracion medianas): codigo 0 
+Escrito results\resumen_etapa5.md
+Fin 22/11/2026 20:38:22.51 

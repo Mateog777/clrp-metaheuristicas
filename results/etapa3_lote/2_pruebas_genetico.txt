@@ -1,0 +1,27 @@
+Numba disponible: True | semilla 2026
+
+A. Operadores
+   A1 OX, ejemplo a mano                                OK [3, 8, 2, 4, 5, 6, 7, 1, 9]
+   A1 OX en 2000 casos (permutación, definición, heredabilidad) OK malos 0
+   A2 mutación con p = 0 no cambia nada                 OK 
+   A2 un intercambio es siempre con un vecino de la lista OK malos 0
+   A2 mutaciones medias por hijo con c = 0.5            OK media 0.474
+   A2 mutaciones medias por hijo con c = 1.0            OK media 0.986
+   A2 mutaciones medias por hijo con c = 2.0            OK media 1.942
+   A3 reemplazo: ejemplo a mano (el padre gana al clon) OK [4, 1, 0]
+   A3 reemplazo con todos iguales completa con repetidos OK [0, 1, 2]
+   A4 depósitos: vectores complementarios = 1           OK 
+   A4 depósitos: todos iguales = 0                      OK 
+   A4 rutas: una gran ruta y su inversa = 0 (aristas sin sentido) OK 
+   A4 diversidad = fuerza bruta en 50 poblaciones       OK malos 0
+
+B. Corridas completas en 12 instancias aleatorias
+   B1-B4: OK | mejora media sobre la población inicial 9.0 % | reproducciones por generaciones: 8 (generaciones [73, '1+3 VND', 108, '1+8 VND', 141, '2+12 VND', 120, '1+10 VND']) | VND en el memético: 96
+
+C. Núcleos compilados = Python puro
+   OX, mutación, diversidad y 3 corridas del genético: OK, idénticos
+
+======================================================================
+A: OK
+B: OK
+C: OK
