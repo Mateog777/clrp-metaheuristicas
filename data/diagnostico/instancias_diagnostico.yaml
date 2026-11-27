@@ -13,9 +13,10 @@
 #  Las semillas 9006 y 9010 las rechazó el filtro del generador (V_i y W_i
 #  insuficientes); se usaron la 9016 y la 9020.
 #
-#  Uso (desde la raíz del proyecto, con el generador instalado:
+#  Ubicación: data/diagnostico/instancias_diagnostico.yaml (junto a las
+#  instancias que genera). Uso (desde la raíz del proyecto, con el generador instalado:
 #  pip install -e "<carpeta del repositorio>[generator]"):
-#    python -m smio_clrp.cli --config src/instancias_diagnostico.yaml \
+#    python -m smio_clrp.cli --config data/diagnostico/instancias_diagnostico.yaml \
 #           --out data/diagnostico --skip-full-matrix
 # =============================================================================
 generator_version: 0.1.0

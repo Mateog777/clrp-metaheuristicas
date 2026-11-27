@@ -1,1 +1,31 @@
-no hay instancias en data\diagnostico con los nombres pedidos
+Numba disponible: True | semillas [2026, 1, 2] | 60 s por corrida (medianas: 180 s) | permanencia (7, 15), sin mejora 500, depósitos cada 50, mu 10
+Compilando núcleos...
+
+=== diag_medium_tight (n=900, m=28) | Hexaly -- | constructiva 76869.39 | 180 s
+   VND (línea base): 71200.89, 72014.49, 71934.39
+   tabú adaptativa semilla  2026:   66837.27 | 20646 it. (115/s), mejor a los 153.6 s | dep. 22 | infactibles 84 % (racha media 52.5) | config. dep. 101 | propio True, oficial True
+   tabú adaptativa semilla     1:   66879.07 | 20224 it. (112/s), mejor a los 55.1 s | dep. 23 | infactibles 81 % (racha media 53.6) | config. dep. 93 | propio True, oficial True
+   tabú adaptativa semilla     2:   67079.27 | 23129 it. (128/s), mejor a los 117.9 s | dep. 23 | infactibles 84 % (racha media 40.5) | config. dep. 139 | propio True, oficial True
+
+=== diag_small_asym_depot_binding (n=300, m=12) | Hexaly -- | constructiva 44801.24 | 60 s
+   VND (línea base): 41669.79, 41347.69, 41763.99
+   tabú adaptativa semilla  2026:   39650.36 | 25201 it. (420/s), mejor a los 58.4 s | dep. 10 | infactibles 74 % (racha media 19.4) | config. dep. 7 | propio True, oficial True
+   tabú adaptativa semilla     1:   38911.36 | 22933 it. (382/s), mejor a los 54.7 s | dep. 10 | infactibles 71 % (racha media 16.3) | config. dep. 8 | propio True, oficial True
+   tabú adaptativa semilla     2:   39503.96 | 25536 it. (426/s), mejor a los 6.9 s | dep. 10 | infactibles 51 % (racha media 11.0) | config. dep. 5 | propio True, oficial True
+
+=== diag_small_asym_vehicle_binding (n=340, m=14) | Hexaly -- | constructiva 48587.99 | 60 s
+   VND (línea base): 43086.49, 42923.89, 42959.09
+   tabú adaptativa semilla  2026:   42777.39 | 18909 it. (315/s), mejor a los 24.2 s | dep. 13 | infactibles 77 % (racha media 69.3) | config. dep. 39 | propio True, oficial True
+   tabú adaptativa semilla     1:   42684.19 | 21910 it. (365/s), mejor a los 9.7 s | dep. 13 | infactibles 80 % (racha media 82.1) | config. dep. 36 | propio True, oficial True
+   tabú adaptativa semilla     2:   42091.55 | 22185 it. (370/s), mejor a los 42.2 s | dep. 13 | infactibles 79 % (racha media 57.9) | config. dep. 34 | propio True, oficial True
+
+=== diag_small_tight (n=360, m=15) | Hexaly -- | constructiva 48569.98 | 60 s
+   VND (línea base): 44421.48, 44314.08, 44156.38
+   tabú adaptativa semilla  2026:   42568.81 | 20623 it. (344/s), mejor a los 34.0 s | dep. 14 | infactibles 85 % (racha media 61.9) | config. dep. 15 | propio True, oficial True
+   tabú adaptativa semilla     1:   42853.41 | 19754 it. (329/s), mejor a los 14.0 s | dep. 14 | infactibles 84 % (racha media 46.3) | config. dep. 19 | propio True, oficial True
+   tabú adaptativa semilla     2:   42841.27 | 22353 it. (372/s), mejor a los 59.6 s | dep. 13 | infactibles 84 % (racha media 42.3) | config. dep. 19 | propio True, oficial True
+
+Resultados en results\etapa6_tabu_diagnostico\tabu.csv; trazas, figuras y tabla en results\etapa6_tabu_diagnostico
+
+======================================================================
+Comprobaciones: OK

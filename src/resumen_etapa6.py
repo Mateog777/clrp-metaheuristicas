@@ -75,6 +75,8 @@ def main() -> None:
     md += texto(L / "paso1_pruebas_vns.txt", ("A1:", "A2:", "A3:", "A4.", "A5:", "idéntica", "OK, idénticas",
                                               "A:", "B:", "C:", "FALLO", "   - "))
     md += ["", "**Instancias de diagnóstico (paso 2): huellas frente al entorno de Claude**", ""]
+    md += texto(L / "paso2_generar_diagnostico.txt", ("diag_", "Instancias de diagnóstico", "No se encontró",
+                                                     "Error", "error"))
     md += huellas(args.diagnostico)
     md += ["", "**Reproducción, soluciones comprobadas y comprobaciones (pasos 3 a 6)**", ""]
     for paso in ("paso3_desarrollo.txt", "paso4_diagnostico.txt", "paso5_exploracion.txt", "paso6_tabu_diagnostico.txt"):

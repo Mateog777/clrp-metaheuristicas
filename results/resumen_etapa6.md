@@ -10,6 +10,16 @@
     Paso 5 (exploracion): codigo 0 
     Paso 6 (tabu en diagnostico, opcional): codigo 1 
     Lote etapa 6 - fin 23/11/2026  3:36:59.26 
+     
+    Lote etapa 6 (diagnostico) - inicio 26/11/2026 11:02:27.08 
+    Paso 2: falta el generador (ver paso2_generar_diagnostico.txt) 
+    Lote etapa 6 (diagnostico) - fin 26/11/2026 11:02:29.68 
+     
+    Lote etapa 6 (diagnostico) - inicio 26/11/2026 11:10:45.13 
+    Paso 2 (instancias de diagnostico): codigo 0 
+    Paso 4 (diagnostico): codigo 0 
+    Paso 6 (tabu en diagnostico, opcional): codigo 0 
+    Lote etapa 6 (diagnostico) - fin 26/11/2026 12:07:58.85 
 
 **Pruebas (paso 1)**
 
@@ -27,10 +37,15 @@
 
 **Instancias de diagnóstico (paso 2): huellas frente al entorno de Claude**
 
-    diag_medium_tight.txt: NO ENCONTRADO
-    diag_small_asym_depot_binding.txt: NO ENCONTRADO
-    diag_small_asym_vehicle_binding.txt: NO ENCONTRADO
-    diag_small_tight.txt: NO ENCONTRADO
+    diag_small_tight: generada en data\diagnostico\diag_small_tight.txt -> idéntica a la del entorno de Claude
+    diag_small_asym_depot_binding: generada en data\diagnostico\diag_small_asym_depot_binding.txt -> idéntica a la del entorno de Claude
+    diag_small_asym_vehicle_binding: generada en data\diagnostico\diag_small_asym_vehicle_binding.txt -> idéntica a la del entorno de Claude
+    diag_medium_tight: generada en data\diagnostico\diag_medium_tight.txt -> idéntica a la del entorno de Claude
+    Instancias de diagnóstico: OK
+    diag_medium_tight.txt: idéntica
+    diag_small_asym_depot_binding.txt: idéntica
+    diag_small_asym_vehicle_binding.txt: idéntica
+    diag_small_tight.txt: idéntica
 
 **Reproducción, soluciones comprobadas y comprobaciones (pasos 3 a 6)**
 
@@ -39,11 +54,15 @@ paso3_desarrollo.txt:
     Reproducción de la primera corrida 'clientes' con 10770 iteraciones: OK, idéntica (45.1 s)
     Comprobaciones: OK
 paso4_diagnostico.txt:
+    Soluciones comprobadas factibles durante la búsqueda (x' y x''): 258994
+    Reproducción de la primera corrida 'clientes' con 2106 iteraciones: OK, idéntica (140.9 s)
+    Comprobaciones: OK
 paso5_exploracion.txt:
     Soluciones comprobadas factibles durante la búsqueda (x' y x''): 224214
     Reproducción de la primera corrida 'clientes' con 7033 iteraciones: OK, idéntica (299.5 s)
     Comprobaciones: OK
 paso6_tabu_diagnostico.txt:
+    Comprobaciones: OK
 
 **VNS, desarrollo** (etapa6/vns.csv)
 
@@ -56,7 +75,18 @@ paso6_tabu_diagnostico.txt:
 
 **VNS, diagnóstico** (etapa6_diagnostico/vns.csv)
 
-(no se encontró etapa6_diagnostico/vns.csv)
+| Instancia | Variante | Corr. | Brecha media | mín | máx | VND | Constr. | Dep. mejor/Hex. | Factibles | Cambio vs VND % (media) | It./s (media) | Mejoras N1/N2/N3/N4 | % monto N4 | N4 fallida % | Config. vis./acep. (mediana) | Mejor a los s (media) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| diag_medium_tight | clientes | 3 | 66065,91 | 65456,07 | 66837,39 | -- | -- | 23/? | 3/3 | -7,88 | 12 | 130/145/135/18 | 20,4 | 0,0 | 50/6 | 175,4 |
+| diag_medium_tight | rutas | 3 | 66721,90 | 66147,53 | 67624,91 | -- | -- | 23/? | 3/3 | -6,96 | 27 | 151/143/157/38 | 21,0 | 0,0 | 14/5 | 174,2 |
+| diag_small_asym_depot_binding | clientes | 3 | 39262,16 | 39176,26 | 39320,66 | -- | -- | 10/? | 3/3 | -5,60 | 123 | 31/46/46/10 | 25,0 | 0,0 | 4/3 | 29,5 |
+| diag_small_asym_depot_binding | rutas | 3 | 39835,06 | 39773,69 | 39896,29 | -- | -- | 11/? | 3/3 | -4,23 | 121 | 37/47/43/5 | 6,4 | 0,0 | 2/1 | 50,8 |
+| diag_small_asym_vehicle_binding | clientes | 3 | 41511,16 | 41386,19 | 41639,71 | -- | -- | 14/? | 3/3 | -3,44 | 79 | 28/75/64/1 | 0,3 | 0,0 | 10/1 | 43,8 |
+| diag_small_asym_vehicle_binding | rutas | 3 | 41288,66 | 41052,09 | 41419,29 | -- | -- | 13/? | 3/3 | -3,96 | 126 | 43/59/85/8 | 5,3 | 60,0 | 2/1 | 44,0 |
+| diag_small_tight | clientes | 3 | 41772,96 | 41646,83 | 41969,83 | -- | -- | 14/? | 3/3 | -5,70 | 82 | 27/74/55/17 | 24,5 | 0,0 | 7/3 | 42,4 |
+| diag_small_tight | rutas | 3 | 41751,92 | 41622,02 | 41820,42 | -- | -- | 14/? | 3/3 | -5,75 | 92 | 42/79/80/4 | 2,4 | 9,5 | 2/2 | 49,3 |
+
+(Sin solución de Hexaly en alguna instancia: las columnas de brecha muestran el costo.)
 
 **VNS, exploración** (etapa6_exploracion/vns.csv)
 
@@ -73,4 +103,11 @@ paso6_tabu_diagnostico.txt:
 
 **Tabú adaptativa, diagnóstico (referencia)** (etapa6_tabu_diagnostico/tabu.csv)
 
-(no se encontró etapa6_tabu_diagnostico/tabu.csv)
+| Instancia | Variante | Corr. | Brecha media | mín | máx | VND | Constr. | Dep. mejor/Hex. | Factibles | Cambio vs VND % (media) | It./s (media) | Config. dep. (mediana) | Mejor a los s (media) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| diag_medium_tight | adaptativa | 3 | 66931,87 | 66837,27 | 67079,27 | -- | -- | 22/? | 3/3 | -6,67 | 119 | 101 | 108,9 |
+| diag_small_asym_depot_binding | adaptativa | 3 | 39355,23 | 38911,36 | 39650,36 | -- | -- | 10/? | 3/3 | -5,38 | 409 | 7 | 40,0 |
+| diag_small_asym_vehicle_binding | adaptativa | 3 | 42517,71 | 42091,55 | 42777,39 | -- | -- | 13/? | 3/3 | -1,10 | 350 | 36 | 25,4 |
+| diag_small_tight | adaptativa | 3 | 42754,50 | 42568,81 | 42853,41 | -- | -- | 14/? | 3/3 | -3,48 | 348 | 19 | 35,8 |
+
+(Sin solución de Hexaly en alguna instancia: las columnas de brecha muestran el costo.)

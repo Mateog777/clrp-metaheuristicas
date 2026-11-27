@@ -6,3 +6,13 @@ Paso 4 (diagnostico): codigo 1
 Paso 5 (exploracion): codigo 0 
 Paso 6 (tabu en diagnostico, opcional): codigo 1 
 Lote etapa 6 - fin 23/11/2026  3:36:59.26 
+ 
+Lote etapa 6 (diagnostico) - inicio 26/11/2026 11:02:27.08 
+Paso 2: falta el generador (ver paso2_generar_diagnostico.txt) 
+Lote etapa 6 (diagnostico) - fin 26/11/2026 11:02:29.68 
+ 
+Lote etapa 6 (diagnostico) - inicio 26/11/2026 11:10:45.13 
+Paso 2 (instancias de diagnostico): codigo 0 
+Paso 4 (diagnostico): codigo 0 
+Paso 6 (tabu en diagnostico, opcional): codigo 0 
+Lote etapa 6 (diagnostico) - fin 26/11/2026 12:07:58.85 

@@ -1,21 +1,5 @@
-Traceback (most recent call last):
-  File "C:\Users\Usuario\Documents\GitHub\smio_hexaly_challenge_26_generator\src\smio_clrp\generator.py", line 265, in load_configs
-    import yaml
-ModuleNotFoundError: No module named 'yaml'
-
-The above exception was the direct cause of the following exception:
-
-Traceback (most recent call last):
-  File "<frozen runpy>", line 198, in _run_module_as_main
-  File "<frozen runpy>", line 88, in _run_code
-  File "C:\Users\Usuario\Documents\GitHub\smio_hexaly_challenge_26_generator\src\smio_clrp\cli.py", line 128, in <module>
-    sys.exit(main())
-             ~~~~^^
-  File "C:\Users\Usuario\Documents\GitHub\smio_hexaly_challenge_26_generator\src\smio_clrp\cli.py", line 72, in main
-    version, configs = load_configs(config_path)
-                       ~~~~~~~~~~~~^^^^^^^^^^^^^
-  File "C:\Users\Usuario\Documents\GitHub\smio_hexaly_challenge_26_generator\src\smio_clrp\generator.py", line 267, in load_configs
-    raise RuntimeError(
-        "pyyaml is required to load configs; install with 'pip install smio-clrp[generator]'"
-    ) from exc
-RuntimeError: pyyaml is required to load configs; install with 'pip install smio-clrp[generator]'
+diag_small_tight: generada en data\diagnostico\diag_small_tight.txt -> idéntica a la del entorno de Claude
+diag_small_asym_depot_binding: generada en data\diagnostico\diag_small_asym_depot_binding.txt -> idéntica a la del entorno de Claude
+diag_small_asym_vehicle_binding: generada en data\diagnostico\diag_small_asym_vehicle_binding.txt -> idéntica a la del entorno de Claude
+diag_medium_tight: generada en data\diagnostico\diag_medium_tight.txt -> idéntica a la del entorno de Claude
+Instancias de diagnóstico: OK
