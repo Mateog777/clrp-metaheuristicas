@@ -1,0 +1,10 @@
+%% md
+## 6. Algoritmo genético memético (estrategia de decodificación)
+
+*[Celda de diseño por completar con la versión extendida de `informe_etapa3_genetico.md`: idea, pseudocódigo, componentes, manejo de restricciones, parámetros y referencias.]*
+
+%% md
+### 6.1 Cromosoma y decodificadores A, B y C (de `clrp_decodificador_ag.py`, etapa 3)
+
+%% md
+### 6.2 El genético y su versión memética (de `clrp_genetico.py`, etapa 3)

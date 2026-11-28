@@ -1,3 +1,6 @@
+# Versiones exactas del equipo del autor (Python 3.13.7). En Colab, la sección 1
+# del cuaderno instala estas mismas versiones de numpy, numba, llvmlite, scipy y
+# matplotlib, y el paquete oficial del reto.
 contourpy==1.4.0
 cycler==0.12.1
 fonttools==4.68.0
@@ -10,5 +13,7 @@ packaging==26.3
 pillow==13.0.0
 pyparsing==3.3.3
 python-dateutil==4.0.0
--e git+https://github.com/Mateog777/smio_hexaly_challenge_26_generator.git@df3459f283965b94b272caed9d283537ecaaa4f9#egg=smio_clrp
+scipy==1.18.1
 tzdata==2026.6
+# Verificador y generador oficiales del reto (MIT), commit 450520c
+smio-clrp @ git+https://github.com/eduardosalaz/smio_hexaly_challenge_26_generator.git@450520c2c306d0963c638319e63402356813d843

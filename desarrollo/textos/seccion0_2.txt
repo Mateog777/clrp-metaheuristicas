@@ -1,0 +1,138 @@
+%% md
+# CLRP del reto SMIO × Hexaly 2026 con cuatro metaheurísticas
+
+**Trabajo final de Optimización Heurística** · Universidad Nacional de Colombia, sede Medellín · semestre 2026-2
+**Autor:** Mateo Giraldo Gómez
+
+## Resumen
+
+Este cuaderno resuelve el problema de localización y ruteo con capacidades (CLRP) del reto SMIO × Hexaly 2026: decidir qué depósitos abrir, asignarles los clientes y diseñar las rutas de los vehículos, minimizando el costo de apertura más un costo fijo por ruta más la distancia recorrida. Respeta la capacidad de cada vehículo (Q), la capacidad de cada depósito (W_i) y el número máximo de vehículos de cada depósito (V_i). El costo se calcula exactamente como el reto: distancias euclidianas redondeadas a un decimal por arista antes de sumar.
+
+Se comparan cuatro metaheurísticas, cada una con una estrategia distinta de manejo de restricciones:
+
+| Metaheurística | Estrategia de manejo de restricciones |
+|---|---|
+| Algoritmo genético (memético) | Decodificación con penalización de lo que el decodificador no puede reparar |
+| Colonia de hormigas MAX-MIN (con búsqueda local) | Preservación: cada hormiga construye solo soluciones factibles |
+| Búsqueda tabú | Penalización adaptativa (λ se ajusta según la factibilidad reciente) |
+| VNS general | Rechazo: se descarta todo punto infactible |
+
+Las cuatro comparten la misma base: lectura, costo, verificador, movimientos con evaluación incremental, heurística constructiva y búsqueda local VND. Los resultados se comparan con las soluciones de Hexaly en las 10 instancias de práctica del reto.
+
+## Cómo ejecutar
+
+El cuaderno contiene completos los algoritmos: base común, movimientos, constructiva, VND y las cuatro metaheurísticas. Lo que no es parte de ellos está en el paquete `clrp_apoyo` del repositorio del trabajo: preparación de datos, banco de experimentos con puntos de control, visor y análisis. El repositorio también guarda las instancias, los resultados y los puntos de control.
+
+1. **En Google Colab.** Abrir el cuaderno desde el repositorio y ejecutar todo. La sección 1 clona el repositorio e instala las versiones exactas con que se obtuvieron los resultados; si tiene que cambiar alguna, reinicia la sesión sola y basta volver a ejecutar todo.
+2. **En el equipo local (VS Code).** Clonar el repositorio, instalar `requirements.txt` y abrir el cuaderno desde la raíz del repositorio.
+3. **Elegir el modo** en la sección 1 (`MODO`) y ejecutar todas las celdas. El modo `demo` tarda unos minutos. Los modos `ajuste` (etapa 7) y `final` (etapa 8) tardan horas y se pueden interrumpir y reanudar: cada corrida terminada queda en `puntos_control/` y al volver a ejecutar se salta.
+
+Todas las corridas usan semillas fijas. Con la misma semilla y el mismo número de iteraciones, cada metaheurística produce exactamente la misma solución (modo `reproducir`).
+
+## Librerías y fuentes
+
+| Recurso | Uso en el cuaderno | Modificaciones |
+|---|---|---|
+| [Generador y verificador oficial del reto](https://github.com/eduardosalaz/smio_hexaly_challenge_26_generator) (licencia MIT; instancias CC0), commit `450520c` | Verificador oficial de cada solución; instancias de práctica (`instances/mock`); generación de las instancias de ajuste | Ninguna |
+| Paquete `clrp_apoyo` del [repositorio del trabajo](https://github.com/Mateog777/clrp-metaheuristicas) | Entorno y datos, banco de experimentos, visor, análisis | Propio |
+| [NumPy](https://numpy.org) | Arreglos de la solución y números aleatorios (`default_rng`) | Ninguna |
+| [Numba](https://numba.pydata.org) | Compilación de los núcleos de búsqueda (`@njit`) | Ninguna |
+| [SciPy](https://scipy.org) | Pruebas de Friedman y de Wilcoxon | Ninguna |
+| [Matplotlib](https://matplotlib.org) | Figuras y visor | Ninguna |
+
+El cálculo del costo replica la expresión del verificador oficial (`round(sqrt(dx² + dy²), 1)` por arista).
+
+## Uso de inteligencia artificial
+
+El código se generó con asistencia de Claude (Anthropic, modelo Claude Opus 5.5, en claude.ai) como asistente de programación y planificación: revisión del verificador oficial para replicar el costo, generación del código base, los movimientos, la constructiva, el VND y las cuatro metaheurísticas con sus pruebas, prototipos para comparar alternativas, ensamblado de este cuaderno y preparación de tablas y figuras. Se usó NotebookLM (Google) para extraer y organizar el contenido de la bibliografía del curso. El autor ejecutó y validó todo el código con el verificador oficial y documentó cada decisión de diseño en un registro de decisiones.
+
+%% md
+## 1. Instalación y configuración
+
+%% code
+# =============================================================================
+# 1.1 Instalación en Colab (en el equipo local no hace nada)
+# =============================================================================
+#  En Colab se clona el repositorio del trabajo (paquete de apoyo, instancias,
+#  resultados y puntos de control) y se instalan las versiones exactas con que
+#  se obtuvieron los resultados. Si cambia alguna, la sesión se reinicia sola:
+#  basta volver a ejecutar todo.
+import os
+import subprocess
+import sys
+from importlib import metadata
+from pathlib import Path
+
+REPO_TRABAJO = "https://github.com/Mateog777/clrp-metaheuristicas.git"
+VERSIONES = {"numpy": "2.5.5", "numba": "0.68.1", "llvmlite": "0.50.0",
+             "scipy": "1.18.1", "matplotlib": "3.11.2"}
+REPO_OFICIAL = ("smio-clrp @ git+https://github.com/eduardosalaz/smio_hexaly_challenge_26_generator.git"
+                "@450520c2c306d0963c638319e63402356813d843")   # verificador y generador oficiales
+
+
+def version_instalada(paquete: str) -> str | None:
+    try:
+        return metadata.version(paquete)
+    except metadata.PackageNotFoundError:
+        return None
+
+
+if "google.colab" in sys.modules:
+    destino = Path("/content/clrp-metaheuristicas")
+    if not destino.exists():
+        subprocess.run(["git", "clone", "--quiet", REPO_TRABAJO, str(destino)], check=True)
+    os.chdir(destino)
+    faltan = [f"{p}=={v}" for p, v in VERSIONES.items() if version_instalada(p) != v]
+    if version_instalada("smio-clrp") is None:
+        faltan.append(REPO_OFICIAL)
+    if faltan:
+        subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", *faltan], check=True)
+        print("Se instalaron las versiones exactas; la sesión se reinicia. "
+              "Vuelve a ejecutar todo (Entorno de ejecución > Ejecutar todas).")
+        os.kill(os.getpid(), 9)
+
+%% code
+# =============================================================================
+# 1.2 Configuración: todo lo que cambia entre modos está aquí
+# =============================================================================
+#   "demo"        una corrida corta de cada metaheurística en una instancia, con
+#                 el visor encendido (unos minutos; sirve en Colab)
+#   "ajuste"      etapa 7: mallas de parámetros en las instancias de ajuste
+#   "final"       etapa 8: experimento final, línea base VND y ablación
+#   "reproducir"  repite corridas guardadas del experimento final con su
+#                 semilla y su número de iteraciones (con o sin visor)
+MODO = "demo"
+VISOR = True             # visor en vivo; solo actúa en "demo" y "reproducir" (E10)
+
+RAIZ = Path.cwd()                              # raíz del repositorio
+DIR_INSTANCIAS = RAIZ / "data" / "instances"   # las 10 de práctica (CC0)
+DIR_AJUSTE = RAIZ / "data" / "ajuste"          # las 5 de ajuste (E07)
+DIR_HEXALY = RAIZ / "data" / "hexaly"          # soluciones de Hexaly, opcional (comparar depósitos)
+DIR_RESULTADOS = RAIZ / "resultados"           # CSV, soluciones, tablas y figuras
+DIR_PUNTOS_CONTROL = RAIZ / "puntos_control"   # una corrida terminada = un archivo
+
+TIEMPO_PEQUENA = 60.0    # segundos por corrida, hasta 360 clientes (plan; AG03)
+TIEMPO_MEDIANA = 180.0   # segundos por corrida, 640 clientes o más
+
+%% md
+## 2. Entorno y datos
+
+Deja constancia del equipo y de las versiones con que se obtuvieron los resultados (se reportan una sola vez en el informe y aplican a todos los tiempos), comprueba que las instancias de práctica son las del repositorio oficial y prepara las de ajuste. Las funciones están en `clrp_apoyo/entorno.py`.
+
+%% code
+from clrp_apoyo import entorno
+from clrp_apoyo.entorno import HEXALY, INSTANCIAS_AJUSTE, INSTANCIAS_PRACTICA
+
+ENTORNO = entorno.describir(DIR_RESULTADOS / "entorno.json")
+print()
+entorno.comprobar_practica(DIR_INSTANCIAS)
+print()
+entorno.preparar_ajuste(DIR_AJUSTE)
+
+# El verificador oficial debe estar disponible: toda solución reportada pasa por él.
+from smio_clrp_verify import verify as _verificador_oficial  # noqa: E402,F401
+
+
+def ruta_instancia(nombre: str) -> Path:
+    """Archivo de una instancia de práctica o de ajuste."""
+    return (DIR_AJUSTE if nombre in INSTANCIAS_AJUSTE else DIR_INSTANCIAS) / f"{nombre}.txt"

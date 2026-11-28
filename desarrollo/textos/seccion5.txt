@@ -1,0 +1,13 @@
+%% md
+## 5. Solución inicial y búsqueda local
+
+La heurística constructiva produce una solución factible en tres fases: abre depósitos por costo de apertura entre capacidad hasta cubrir la demanda, asigna los clientes (los más alejados primero) y arma las rutas de cada depósito cortando una secuencia de clientes con un decodificador óptimo, que respeta Q y el límite de vehículos V_i. El VND la mejora con los cinco movimientos sin aceptar nunca un movimiento infactible. La constructiva seguida del VND es la línea base del experimento y el punto de partida de la búsqueda tabú y de la VNS.
+
+%% md
+### 5.1 Corte óptimo de una secuencia con flota limitada (de `clrp_decodificadores.py`, etapa 2)
+
+%% md
+### 5.2 Heurística constructiva (de `clrp_constructiva.py`, etapa 2)
+
+%% md
+### 5.3 Búsqueda local VND con operaciones de depósito (de `clrp_vnd.py`, etapa 2)

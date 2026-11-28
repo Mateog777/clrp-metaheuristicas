@@ -1,0 +1,9 @@
+%% md
+## 4. Movimientos con evaluación incremental
+
+Cinco movimientos sobre el `Estado`: relocate, swap, 2-opt, 2-opt\* y operaciones de depósito (cerrar, abrir o intercambiar un depósito moviendo rutas completas). Cada uno tiene una función que calcula su efecto sin modificar la solución (delta del costo y de los excesos sobre Q, W_i y V_i), otra que lo aplica actualizando solo las rutas afectadas y un recorrido compilado del vecindario granular (`mejor_*`). Los recorridos escriben las fórmulas del delta en línea porque llamar a una función compilada con los arreglos del estado cuesta más que la propia evaluación (decisión T1); las funciones `delta_*` quedan como referencia legible de esas fórmulas.
+
+Cómo se usan los excesos depende de la estrategia de cada metaheurística: el VND y la VNS los rechazan, la búsqueda tabú los penaliza y el ACO no los produce.
+
+%% md
+### 4.1 Los cinco movimientos (de `clrp_movimientos.py`, etapas 1 y 5)

@@ -1,0 +1,7 @@
+%% md
+## 9. VNS general (estrategia de rechazo)
+
+*[Celda de diseño por completar con la versión extendida de `informe_etapa6_vns.md`.]*
+
+%% md
+### 9.1 La VNS (de `clrp_vns.py`, etapa 6)

@@ -1,0 +1,7 @@
+%% md
+## 7. Colonia de hormigas MAX-MIN con búsqueda local (estrategia de preservación)
+
+*[Celda de diseño por completar con la versión extendida de `informe_etapa4_aco.md`.]*
+
+%% md
+### 7.1 La colonia (de `clrp_aco.py`, etapa 4)

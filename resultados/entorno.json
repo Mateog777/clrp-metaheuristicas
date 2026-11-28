@@ -1,0 +1,14 @@
+{
+  "procesador": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "nucleos_logicos": 1,
+  "memoria_GiB": 3.9,
+  "sistema": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "colab": false,
+  "numpy": "2.5.5",
+  "numba": "0.68.1",
+  "llvmlite": "0.50.0",
+  "scipy": "1.18.1",
+  "matplotlib": "3.11.2",
+  "smio-clrp": "0.2.0"
+}

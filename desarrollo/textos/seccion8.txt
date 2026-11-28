@@ -1,0 +1,7 @@
+%% md
+## 8. Búsqueda tabú (estrategia de penalización adaptativa)
+
+*[Celda de diseño por completar con la versión extendida de `informe_etapa5_tabu.md`.]*
+
+%% md
+### 8.1 La búsqueda tabú (de `clrp_tabu.py`, etapa 5)

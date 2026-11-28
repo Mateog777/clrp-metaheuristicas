@@ -1,5 +1,0 @@
-diag_small_tight: generada en data\diagnostico\diag_small_tight.txt -> idéntica a la del entorno de Claude
-diag_small_asym_depot_binding: generada en data\diagnostico\diag_small_asym_depot_binding.txt -> idéntica a la del entorno de Claude
-diag_small_asym_vehicle_binding: generada en data\diagnostico\diag_small_asym_vehicle_binding.txt -> idéntica a la del entorno de Claude
-diag_medium_tight: generada en data\diagnostico\diag_medium_tight.txt -> idéntica a la del entorno de Claude
-Instancias de diagnóstico: OK

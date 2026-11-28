@@ -1,0 +1,14 @@
+%% md
+## 3. Base común
+
+Todo lo que comparten las cuatro metaheurísticas: lectura de instancias, matriz de distancias con el redondeo del reto, estructura de la solución, costo, lectura y escritura del formato de solución, verificador propio de las cinco restricciones y puente al verificador oficial. Para que la búsqueda sea rápida, la solución también se guarda en arreglos de NumPy con la carga y la distancia de cada ruta (clase `Estado`), que recorren los núcleos compilados con Numba; las listas de vecinos limitan cada vecindario a los clientes cercanos (vecindario granular).
+
+**Costo.** Costo = Σ costos de apertura de los depósitos abiertos + g × (número de rutas) + Σ distancias de las aristas recorridas, donde la distancia de cada arista es la euclidiana redondeada a un decimal *antes* de sumar, con la misma expresión del verificador oficial.
+
+%% md
+### 3.1 Datos, solución, costo y verificadores (de `clrp_base.py`, etapa 1)
+
+%% md
+### 3.2 Representación en arreglos y listas de vecinos (de `clrp_estado.py`, etapa 1)
+
+Numba es opcional: si no está instalada, `@njit` no hace nada y el código corre en Python con los mismos resultados (más lento).
