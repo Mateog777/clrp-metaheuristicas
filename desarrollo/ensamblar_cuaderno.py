@@ -510,6 +510,9 @@ def main() -> None:
                 if titulo:
                     nb.cells.append(celda("md", f"#### {titulo}"))
                 nb.cells.append(celda("code", codigo))
+    for nombre in ("seccion10_12.txt",):                # secciones de experimentos
+        for tipo, texto in leer_texto(nombre):
+            nb.cells.append(celda(tipo, texto))
     nbf.write(nb, SALIDA)
     n_cod = sum(c.cell_type == "code" for c in nb.cells)
     print(f"{SALIDA.name}: {len(nb.cells)} celdas ({n_cod} de código)")

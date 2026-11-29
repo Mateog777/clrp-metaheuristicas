@@ -25,6 +25,7 @@ desarrollo/                  herramientas de desarrollo, fuera del entregable:
   modulos/                     módulos de las etapas 1 a 6, de los que sale el código del cuaderno
   ensamblar_cuaderno.py        arma el cuaderno a partir de modulos/ y textos/
   equivalencia.py              comprueba que el cuaderno da los mismos resultados que los módulos
+                               (requiere `pip install nbclient`, solo para esa prueba)
   textos/                      celdas de texto y de código nuevo del cuaderno
 requirements.txt             versiones exactas
 ```
@@ -55,7 +56,9 @@ Cada corrida es la combinación (metaheurística, configuración, instancia, sem
 
 1. verifica la solución con el verificador propio y con el oficial;
 2. escribe su punto de control en `puntos_control/<experimento>/`, un archivo por corrida con todos sus datos;
-3. agrega su fila a `resultados/<experimento>/corridas.csv` y guarda la solución en el formato del reto y su convergencia.
+3. agrega su fila a `resultados/<experimento>/corridas.csv` y guarda la solución en el formato del reto en `resultados/<experimento>/soluciones/`.
+
+La curva de convergencia de cada corrida (iteración, segundos y mejor costo cada vez que mejora) queda en su punto de control. Mientras corre, un medidor muestra el avance y lo copia en `resultados/<experimento>/progreso.txt`; si no cambia en más de dos minutos, la ejecución se detuvo.
 
 Si la ejecución se interrumpe, al volver a ejecutar se saltan las corridas que ya tienen punto de control. El CSV se puede volver a recopilar en cualquier momento desde los puntos de control, y las tablas y figuras se generan siempre desde el CSV.
 

@@ -13,6 +13,7 @@
 #      lado:   modulos | cuaderno | comparar  (se pueden correr por separado,
 #              porque cada llamada larga se corta a los 300 s)
 #    Opciones por variables de entorno: VARIANTES=ag_memetico,vns
+#    Requiere nbclient (pip install nbclient), solo para esta prueba.
 # =============================================================================
 
 from __future__ import annotations
@@ -170,6 +171,9 @@ def con_cuaderno(prueba: str, rutas: dict, semillas: list[int], extra: str = "")
     TMP.mkdir(parents=True, exist_ok=True)
     salida = TMP / f"{prueba}_cuaderno.json"
     nb = nbformat.read(CUADERNO, as_version=4)
+    for c in nb.cells:                      # ningún modo: solo se definen las funciones
+        if c.cell_type == "code" and 'MODO = "demo"' in c.source:
+            c.source = c.source.replace('MODO = "demo"', 'MODO = "equivalencia"')
     nb.cells.append(nbformat.v4.new_code_cell(
         extra + variables(rutas, semillas, [False, True]) + PRUEBAS[prueba]
         + f"\nimport json; json.dump(resultado, open({str(salida)!r}, 'w'))\n"))

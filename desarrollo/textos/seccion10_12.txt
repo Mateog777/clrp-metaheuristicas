@@ -1,0 +1,292 @@
+%% md
+## 10. Experimentos: variantes, corridas y verificación
+
+Una **corrida** es una variante (metaheurística o línea base) con una configuración de parámetros, en una instancia, con una semilla y un límite de tiempo: 60 s en las instancias pequeñas y 180 s en las medianas (plan; AG03). Cada metaheurística parte de la constructiva y la calcula dentro de su propio tiempo. Toda solución reportada pasa por el verificador propio y por el oficial.
+
+El banco de experimentos (`clrp_apoyo/banco.py`) recorre las corridas en serie, guarda un punto de control por corrida en `puntos_control/` y la fila correspondiente en `resultados/<experimento>/corridas.csv`, y salta las corridas ya hechas al reanudar. Mientras corre, un medidor muestra el avance y lo copia en `progreso.txt`; si no cambia en más de dos minutos, la ejecución se detuvo.
+
+%% code
+# =============================================================================
+# 10.1 Variantes
+# =============================================================================
+#  base:   valores fijos de la variante; una configuración puede cambiarlos
+#          (por ejemplo, k en la confirmación de la etapa 7).
+#  forzar: lo que define una variante de ablación; ninguna configuración lo
+#          cambia. Las variantes de ablación (E13) usan la configuración
+#          elegida para su versión completa (COMPLETA).
+VARIANTES = {
+    "genetico": dict(clase=GeneticoCLRP, parametros=ParametrosAG, base=dict(k_memetico=10), forzar={}),
+    "aco": dict(clase=ColoniaCLRP, parametros=ParametrosACO,
+                base=dict(busqueda_local="cada_k", k_busqueda=10), forzar={}),
+    "tabu": dict(clase=BusquedaTabu, parametros=ParametrosTabu, base={}, forzar={}),
+    "vns": dict(clase=VNS, parametros=ParametrosVNS, base={}, forzar={}),
+    "genetico_puro": dict(clase=GeneticoCLRP, parametros=ParametrosAG, base={}, forzar=dict(k_memetico=0)),
+    "aco_puro": dict(clase=ColoniaCLRP, parametros=ParametrosACO, base={}, forzar=dict(busqueda_local="no")),
+    "tabu_estricta": dict(clase=BusquedaTabu, parametros=ParametrosTabu, base={},
+                          forzar=dict(penalizacion="estricta")),
+}
+METAHEURISTICAS = ["genetico", "aco", "tabu", "vns"]
+COMPLETA = {"genetico_puro": "genetico", "aco_puro": "aco", "tabu_estricta": "tabu"}
+
+# Campo del resultado con las iteraciones completadas (para reproducir, AG03).
+CAMPO_ITERACIONES = {GeneticoCLRP: ("generaciones", "generacion_mejor"),
+                     ColoniaCLRP: ("iteraciones", "iteracion_mejor"),
+                     BusquedaTabu: ("iteraciones", "iteracion_mejor"),
+                     VNS: ("iteraciones", "iteracion_mejor")}
+
+
+def parametros(variante: str, config: dict, inst: Instancia, tiempo: float, iteraciones: dict):
+    """Parámetros de una corrida: los fijos de la variante, la configuración y
+    lo que fuerza la ablación. Las configuraciones se guardan en JSON, así que
+    tres valores se escriben de forma legible y se traducen aquí:
+      k_max         -> vecindarios N1..N_kmax de la VNS (E08)
+      razon_factor  -> razon_tau = factor * n del ACO (2 equivale al valor por defecto, ACO05)
+      listas        -> tuplas (permanencia de la tabú, intensidad de la VNS)."""
+    v = VARIANTES[variante]
+    kw = {**v["base"], **config, **v["forzar"]}
+    if "k_max" in kw:
+        kw["vecindarios"] = NOMBRES_VEC[:kw.pop("k_max")]
+    if "razon_factor" in kw:
+        kw["razon_tau"] = kw.pop("razon_factor") * inst.n
+    for clave in ("permanencia", "intensidad"):
+        if clave in kw:
+            kw[clave] = tuple(kw[clave])
+    if iteraciones:                     # reproducir: mismas iteraciones, sin límite de tiempo
+        kw.update(iteraciones, tiempo_max=1e9)
+    else:
+        kw["tiempo_max"] = tiempo
+    return v["parametros"](**kw)
+
+
+def tiempo_limite(nombre: str) -> float:
+    """60 s hasta 360 clientes y 180 s desde 640 (plan; AG03)."""
+    return TIEMPO_PEQUENA if instancia(nombre).n <= 360 else TIEMPO_MEDIANA
+
+%% code
+# =============================================================================
+# 10.2 Una corrida: resolver, escribir y verificar
+# =============================================================================
+_INSTANCIAS: dict[str, tuple] = {}
+
+
+def instancia(nombre: str) -> Instancia:
+    """Lee cada instancia una sola vez y guarda también sus listas de vecinos."""
+    if nombre not in _INSTANCIAS:
+        inst = leer_instancia(ruta_instancia(nombre))
+        _INSTANCIAS[nombre] = (inst, listas_vecinos(inst, 25))
+    return _INSTANCIAS[nombre][0]
+
+
+def correr(corrida, archivo_sol: Path, observador) -> dict:
+    """Corre una corrida, escribe su solución y la verifica con ambos
+    verificadores. Devuelve los datos que el banco guarda."""
+    inst = instancia(corrida.instancia)
+    vecinos = _INSTANCIAS[corrida.instancia][1]
+    t0 = time.perf_counter()
+    if corrida.variante == "vnd":                     # línea base: constructiva + VND
+        sol0, _ = constructiva(inst)
+        est, res = busqueda_local(inst, sol0, corrida.semilla, vecinos)
+        sol = est.a_solucion()
+        datos = dict(iteraciones=res.mejoras, vnd_llamadas=1, iteracion_mejor=res.mejoras,
+                     tiempo=round(time.perf_counter() - t0, 3),
+                     tiempo_mejor=round(time.perf_counter() - t0, 3))
+    else:
+        clase = VARIANTES[corrida.variante]["clase"]
+        par = parametros(corrida.variante, corrida.config, inst, corrida.tiempo, corrida.iteraciones)
+        mh = clase(inst, corrida.semilla, par, vecinos)
+        mh.observador = observador
+        r = mh.correr()
+        sol = r.solucion
+        campo_it, campo_mejor = CAMPO_ITERACIONES[clase]
+        datos = dict(iteraciones=getattr(r, campo_it), vnd_llamadas=getattr(r, "vnd_llamadas", 0),
+                     iteracion_mejor=getattr(r, campo_mejor), tiempo=round(r.tiempo, 3),
+                     tiempo_mejor=round(r.tiempo_mejor, 3))
+    # Verificación: la propia sobre la solución y la oficial sobre el archivo escrito.
+    escribir_solucion(sol, archivo_sol)
+    propio = verificar_solucion(sol)
+    oficial = verificar_oficial(ruta_instancia(corrida.instancia), archivo_sol)
+    costo = sol.costo()
+    referencia = HEXALY.get(corrida.instancia)
+    datos.update(costo=round(costo, 2), referencia=referencia,
+                 brecha=round(100 * (costo - referencia) / referencia, 4) if referencia else None,
+                 depositos=sol.depositos_abiertos(), rutas=sum(1 for _ in sol.rutas_no_vacias()),
+                 factible_propio=bool(propio.factible), factible_oficial=bool(oficial.feasible),
+                 costo_oficial=round(float(oficial.recomputed_cost), 2))
+    if not (propio.factible and oficial.feasible) or abs(datos["costo_oficial"] - datos["costo"]) > 0.01:
+        raise RuntimeError(f"{corrida.clave}: la solución no pasó los verificadores "
+                           f"(propio {propio.factible}, oficial {oficial.feasible}, "
+                           f"costo {costo:.2f} frente a {oficial.recomputed_cost:.2f})")
+    return datos
+
+
+import json  # noqa: E402
+
+from clrp_apoyo import analisis, banco  # noqa: E402
+from clrp_apoyo.banco import Corrida  # noqa: E402
+
+%% code
+# =============================================================================
+# 10.3 Modo demostración: una corrida corta de cada metaheurística
+# =============================================================================
+#  También sirve como prueba de humo antes de las ejecuciones largas: usa el
+#  banco completo (verificadores, puntos de control, CSV y medidor). Si se
+#  interrumpe y se vuelve a ejecutar, salta las corridas ya hechas.
+TIEMPO_DEMO = 20.0
+INSTANCIAS_DEMO = ["mock_small_consolidation", "mock_medium_loose"]
+
+if MODO == "demo":
+    corridas = [Corrida("demo", v, {}, nombre, 1, 0.0 if v == "vnd" else TIEMPO_DEMO, etiqueta="por defecto")
+                for nombre in INSTANCIAS_DEMO for v in ["vnd"] + METAHEURISTICAS]
+    filas = banco.ejecutar("demo", corridas, correr, DIR_RESULTADOS, DIR_PUNTOS_CONTROL)
+    print(f"\n{'variante':<10} {'instancia':<28} {'costo':>10} {'brecha':>8} {'verificadores':>14} "
+          f"{'límite':>7} {'total':>7}")
+    for f in filas:
+        print(f"{f['variante']:<10} {f['instancia']:<28} {f['costo']:>10.2f} {f['brecha']:>7.2f}% "
+              f"{'ambos OK' if f['factible_propio'] and f['factible_oficial'] else 'FALLA':>14} "
+              f"{f['tiempo_limite']:>6.0f}s {f['tiempo_total']:>6.1f}s")
+
+%% md
+## 11. Etapa 7: ajuste de parámetros
+
+Método fuera de línea en los pasos de Hoos y Stützle [HB cap. 2, §7.4, p. 51] (E08):
+
+1. **Exploración.** Hecha en las etapas 3 a 6; dio los rangos de las mallas.
+2. **Parámetros robustos fijos:** k = 10 (genético y ACO), p_c = 0,9, τ_max/τ_min = 2n, μ = 10, ronda de depósitos cada 50 iteraciones, 25 vecinos, segmentos de 1 a 3 clientes y 50 sorteos.
+3. **Mallas completas de los parámetros sensibles:** genético 3 × 3, ACO 3 × 3 × 3, tabú 3 × 3 y VNS 2 × 3 (51 configuraciones).
+4. **Confirmación secuencial** de los fijados alrededor de la ganadora: un valor fijado cambia solo si la alternativa mejora con significancia (Wilcoxon pareado sobre los 14 pares, p < 0,05).
+
+Cada configuración corre en las 5 instancias de ajuste, con 3 semillas en las pequeñas y 2 en la mediana (14 corridas), semillas 101 a 103, disjuntas de las del experimento final y con los mismos tiempos (E09). Se elige por la desviación porcentual media frente a la mejor solución conocida de cada instancia de ajuste [TA pp. 60–61], con el rango medio como desempate [TA pp. 64–65]. Ninguna instancia de práctica se usa para ajustar.
+
+%% code
+# =============================================================================
+# 11.1 Diseño del ajuste
+# =============================================================================
+MALLAS = {
+    "genetico": [dict(tam_poblacion=p, c_mutacion=c) for p in (30, 50, 100) for c in (0.5, 1.0, 2.0)],
+    "aco": [dict(hormigas=h, alpha=a, beta=b, rho=r)
+            for h in (10, 20, 30) for a, b in ((1.0, 2.0), (1.0, 3.0), (1.0, 5.0)) for r in (0.02, 0.05, 0.1)],
+    "tabu": [dict(permanencia=[a, b], iter_sin_mejora=i)
+             for a, b in ((5, 10), (7, 15), (10, 20)) for i in (200, 500, 1000)],
+    "vns": [dict(k_max=k, intensidad=[a, b]) for k in (3, 4) for a, b in ((1, 3), (2, 5), (3, 8))],
+}
+# Paso 4: (variante, parámetro, valores alternativos), en este orden.
+CONFIRMACION = [("genetico", "k_memetico", [5, 20]),
+                ("aco", "k_busqueda", [5, 20]),
+                ("aco", "razon_factor", [1, 4]),
+                ("tabu", "mu", [50])]
+
+
+def semillas_ajuste(nombre: str) -> list[int]:
+    return [101, 102, 103] if tiempo_limite(nombre) == TIEMPO_PEQUENA else [101, 102]
+
+
+def corridas_ajuste(variante: str, config: dict, etiqueta: str) -> list:
+    return [Corrida("ajuste", variante, config, nombre, s, tiempo_limite(nombre), etiqueta=etiqueta)
+            for nombre in INSTANCIAS_AJUSTE for s in semillas_ajuste(nombre)]
+
+
+def presupuesto_ajuste(n_configs: int) -> float:
+    return n_configs * sum(tiempo_limite(n) * len(semillas_ajuste(n)) for n in INSTANCIAS_AJUSTE)
+
+
+print(f"Configuraciones: {sum(len(m) for m in MALLAS.values())} de las mallas + "
+      f"{sum(len(v) for _, _, v in CONFIRMACION)} de confirmación; "
+      f"presupuesto ≈ {presupuesto_ajuste(sum(len(m) for m in MALLAS.values()) + 7) / 3600:.1f} h")
+
+%% code
+# =============================================================================
+# 11.2 Ejecutar el ajuste y elegir las configuraciones
+# =============================================================================
+ARCHIVO_ELEGIDAS = DIR_RESULTADOS / "ajuste" / "configuraciones_elegidas.json"
+
+if MODO == "ajuste":
+    # Pasos 1-3: las cuatro mallas.
+    n_mallas = sum(len(m) for m in MALLAS.values())
+    n_conf = sum(len(v) for _, _, v in CONFIRMACION)
+    corridas = [c for v, malla in MALLAS.items()
+                for i, cfg in enumerate(malla, 1) for c in corridas_ajuste(v, cfg, f"malla {i}")]
+    filas = banco.ejecutar("ajuste", corridas, correr, DIR_RESULTADOS, DIR_PUNTOS_CONTROL,
+                           presupuesto_extra=presupuesto_ajuste(n_conf))
+    # Referencia de todas las decisiones: la mejor solución de cada instancia
+    # en las corridas de las mallas (así la elección no cambia si la ejecución
+    # se interrumpe y se reanuda durante la confirmación).
+    ids_malla = {c.id_config for c in corridas}
+    filas_malla = [f for f in filas if f["id_config"] in ids_malla]
+    mejores = analisis.mejores_conocidas(filas_malla)
+    elegidas = {v: analisis.resumen_configuraciones(filas_malla, v, mejores)[0]["config"] for v in MALLAS}
+
+    # Paso 4: confirmación secuencial alrededor de la ganadora.
+    decisiones, hechas_conf = [], 0
+    for v, param, valores in CONFIRMACION:
+        base = elegidas[v]
+        alternativas = [dict(base, **{param: x}) for x in valores]
+        corridas = [c for cfg in alternativas
+                    for c in corridas_ajuste(v, cfg, f"confirmación {param}={cfg[param]}")]
+        filas = banco.ejecutar("ajuste", corridas, correr, DIR_RESULTADOS, DIR_PUNTOS_CONTROL,
+                               hecho_extra=presupuesto_ajuste(n_mallas + hechas_conf),
+                               presupuesto_extra=presupuesto_ajuste(n_conf - hechas_conf - len(alternativas)))
+        hechas_conf += len(alternativas)
+        id_base = Corrida("ajuste", v, base, "", 0, 0).id_config
+        mejor_alt = None
+        for cfg in alternativas:
+            prueba = analisis.wilcoxon_pareado(filas, Corrida("ajuste", v, cfg, "", 0, 0).id_config,
+                                               id_base, mejores)
+            mejora = prueba["media_a"] < prueba["media_b"] and prueba["p"] < 0.05
+            decisiones.append(dict(variante=v, parametro=param, valor=cfg[param], **prueba, cambia=mejora))
+            if mejora and (mejor_alt is None or prueba["media_a"] < mejor_alt[1]):
+                mejor_alt = (cfg, prueba["media_a"])
+        if mejor_alt is not None:
+            elegidas[v] = mejor_alt[0]
+
+    resumen = {v: analisis.resumen_configuraciones(filas_malla, v, mejores) for v in MALLAS}
+    ARCHIVO_ELEGIDAS.write_text(json.dumps(dict(elegidas=elegidas, confirmacion=decisiones,
+                                                mejores_conocidas_mallas=mejores, mallas=resumen),
+                                           indent=2, ensure_ascii=False), encoding="utf-8")
+    print("\nConfiguraciones elegidas:")
+    for v, cfg in elegidas.items():
+        print(f"  {v:<9} {cfg}")
+    print("\nConfirmación (paso 4):")
+    for d in decisiones:
+        print(f"  {d['variante']:<9} {d['parametro']}={d['valor']!s:<4} desviación media "
+              f"{d['media_a']:.3f} % frente a {d['media_b']:.3f} %, p = {d['p']:.3f} -> "
+              f"{'cambia' if d['cambia'] else 'se mantiene el valor fijado'}")
+
+%% md
+## 12. Etapa 8: experimento final
+
+Dos diseños con las configuraciones elegidas en la etapa 7 (E05, E12): (i) las 10 instancias de práctica × 10 corridas (semillas 1 a 10), para comparar con Hexaly en todo el benchmark; (ii) las 5 instancias del plan × 30 corridas (semillas 11 a 30 además de las del diseño (i)), para la estadística. La línea base es la constructiva seguida del VND, con cada semilla. La ablación (E13: genético y ACO puros, tabú estricta) corre en el diseño (i); para extenderla al diseño (ii) basta agregar las semillas a `SEMILLAS_ABLACION` y volver a ejecutar: las corridas hechas se saltan.
+
+Las corridas se ordenan por semilla, de modo que, si la ejecución se interrumpe, lo hecho está equilibrado entre las variantes.
+
+%% code
+# =============================================================================
+# 12.1 Diseño y ejecución del experimento final
+# =============================================================================
+SEMILLAS_I = list(range(1, 11))
+SEMILLAS_II = list(range(11, 31))
+INSTANCIAS_II = ["mock_small_asym_depot_binding", "mock_small_moderate", "mock_small_asym_vehicle_binding",
+                 "mock_small_tight", "mock_medium_loose"]
+SEMILLAS_ABLACION = list(range(1, 11))          # E13: agregar 11-30 para extenderla al diseño (ii)
+ABLACION = ["genetico_puro", "aco_puro", "tabu_estricta"]
+
+
+def corridas_final(elegidas: dict) -> list:
+    def una(v, nombre, s):
+        cfg = {} if v == "vnd" else elegidas[COMPLETA.get(v, v)]
+        return Corrida("final", v, cfg, nombre, s, 0.0 if v == "vnd" else tiempo_limite(nombre),
+                       etiqueta="elegida")
+    principales = ["vnd"] + METAHEURISTICAS
+    corridas = [una(v, n, s) for s in SEMILLAS_I for n in INSTANCIAS_PRACTICA for v in principales]
+    corridas += [una(v, n, s) for s in SEMILLAS_II for n in INSTANCIAS_II for v in principales]
+    corridas += [una(v, n, s) for s in SEMILLAS_ABLACION
+                 for n in (INSTANCIAS_PRACTICA if s <= 10 else INSTANCIAS_II) for v in ABLACION]
+    return corridas
+
+
+if MODO == "final":
+    if not ARCHIVO_ELEGIDAS.exists():
+        raise RuntimeError("Falta resultados/ajuste/configuraciones_elegidas.json: ejecuta primero el modo 'ajuste'.")
+    elegidas = json.loads(ARCHIVO_ELEGIDAS.read_text(encoding="utf-8"))["elegidas"]
+    corridas = corridas_final(elegidas)
+    print(f"Presupuesto ≈ {sum(c.tiempo for c in corridas) / 3600:.1f} h")
+    filas = banco.ejecutar("final", corridas, correr, DIR_RESULTADOS, DIR_PUNTOS_CONTROL)
