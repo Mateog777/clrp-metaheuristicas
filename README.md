@@ -46,7 +46,7 @@ cd clrp-metaheuristicas
 pip install -r requirements.txt
 ```
 
-Abrir `CLRP_metaheuristicas.ipynb` desde la raíz del repositorio y elegir el intérprete de Python donde se instaló `requirements.txt` (VS Code pide instalar `ipykernel` la primera vez). El modo se elige en la sección 1 (`MODO`): `demo`, `ajuste` (etapa 7), `final` (etapa 8) o `reproducir`.
+Abrir `CLRP_metaheuristicas.ipynb` desde la raíz del repositorio y elegir el intérprete de Python donde se instaló `requirements.txt` (VS Code pide instalar `ipykernel` la primera vez). El modo se elige en la sección 1 (`MODO`): `demo` (corrida corta de cada metaheurística con el visor), `ajuste` (etapa 7), `final` (etapa 8), `analisis` (rehace tablas y figuras desde los puntos de control) o `reproducir` (repite corridas guardadas con su semilla y sus iteraciones).
 
 Para las ejecuciones largas: desactivar la suspensión y la hibernación, pausar las actualizaciones automáticas y dejar el equipo conectado.
 

@@ -1,0 +1,102 @@
+{
+ "iteraciones": 180,
+ "vnd_llamadas": 887,
+ "iteracion_mejor": 130,
+ "tiempo": 60.069,
+ "tiempo_mejor": 43.058,
+ "costo": 39864.96,
+ "referencia": null,
+ "brecha": null,
+ "depositos": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  7,
+  8,
+  9,
+  10,
+  11
+ ],
+ "rutas": 70,
+ "factible_propio": true,
+ "factible_oficial": true,
+ "costo_oficial": 39864.96,
+ "experimento": "ajuste",
+ "variante": "genetico",
+ "etiqueta": "malla 6",
+ "config": {
+  "tam_poblacion": 50,
+  "c_mutacion": 2.0
+ },
+ "instancia": "diag_small_asym_depot_binding",
+ "semilla": 101,
+ "tiempo_limite": 60.0,
+ "tiempo_total": 60.08,
+ "hora": "2026-11-28 21:05:02",
+ "clave": "genetico__37e4ee54__diag_small_asym_depot_binding__s101",
+ "id_config": "37e4ee54",
+ "convergencia": [
+  [
+   1,
+   0.153,
+   44385.54
+  ],
+  [
+   10,
+   0.834,
+   44228.19
+  ],
+  [
+   10,
+   1.414,
+   43495.36
+  ],
+  [
+   10,
+   1.839,
+   42705.89
+  ],
+  [
+   10,
+   2.322,
+   41920.49
+  ],
+  [
+   10,
+   2.492,
+   41668.49
+  ],
+  [
+   20,
+   5.52,
+   41588.09
+  ],
+  [
+   20,
+   6.435,
+   41581.19
+  ],
+  [
+   20,
+   7.603,
+   41289.19
+  ],
+  [
+   30,
+   8.969,
+   40678.26
+  ],
+  [
+   100,
+   33.151,
+   40469.49
+  ],
+  [
+   130,
+   43.059,
+   39864.96
+  ]
+ ]
+}

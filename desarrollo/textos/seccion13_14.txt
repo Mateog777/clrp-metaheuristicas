@@ -1,0 +1,240 @@
+%% md
+## 13. Análisis del experimento final
+
+Todas las tablas y figuras se generan desde los puntos de control del experimento final (`MODO = "final"` al terminar, o `MODO = "analisis"` para rehacerlas sin correr nada) y se guardan en `resultados/final/tablas` y `resultados/final/figuras`. Métricas del plan: mejor costo, costo medio, desviación estándar, brecha porcentual frente a Hexaly = (costo − Hexaly) / Hexaly × 100, tiempo hasta la mejor solución y número de depósitos abiertos.
+
+Pruebas no paramétricas [TA pp. 63–64]: Friedman para comparar las cuatro metaheurísticas y Wilcoxon por pares; Mann-Whitney para comparar dos variantes con corridas independientes. La corrección por comparaciones múltiples no aparece en los textos del curso; su tratamiento se decide en la etapa 8.
+
+%% code
+# =============================================================================
+# 13.1 Datos y validación
+# =============================================================================
+from collections import Counter
+
+import matplotlib.pyplot as plt
+
+ANALIZAR = MODO in ("final", "analisis") and (DIR_PUNTOS_CONTROL / "final").exists()
+if ANALIZAR:
+    DATOS = banco.recopilar("final", DIR_RESULTADOS, DIR_PUNTOS_CONTROL)
+    DIR_TABLAS = DIR_RESULTADOS / "final" / "tablas"
+    DIR_FIGURAS = DIR_RESULTADOS / "final" / "figuras"
+    esperadas = Counter(c.variante for c in corridas_final(
+        json.loads(ARCHIVO_ELEGIDAS.read_text(encoding="utf-8"))["elegidas"]))
+    hechas = Counter(f["variante"] for f in DATOS)
+    print("Corridas hechas / previstas por variante:")
+    for v in esperadas:
+        print(f"  {v:<14} {hechas.get(v, 0):>4} / {esperadas[v]}")
+    malas = [f["clave"] for f in DATOS if not (f["factible_propio"] and f["factible_oficial"])]
+    print(f"Soluciones que no pasan ambos verificadores: {len(malas)}")
+
+%% code
+# =============================================================================
+# 13.2 Tabla principal: brecha media (mejor) por instancia y metaheurística
+# =============================================================================
+PRINCIPALES = ["vnd"] + METAHEURISTICAS
+
+
+def imprimir_tabla(tabla: list[dict]) -> None:
+    print(f"{'instancia':<32} {'variante':<9} {'n':>3} {'mejor':>10} {'media':>10} {'d.e.':>8} "
+          f"{'brecha media':>12} {'brecha mejor':>12} {'t mejor':>8} {'depósitos':>9}")
+    for t in tabla:
+        print(f"{t['instancia']:<32} {t['variante']:<9} {t['corridas']:>3} {t['mejor']:>10.2f} "
+              f"{t['media']:>10.2f} {t['de']:>8.2f} {t['brecha_media']:>11.2f}% {t['brecha_mejor']:>11.2f}% "
+              f"{t['tiempo_mejor']:>7.1f}s {t['depositos']:>9.1f}")
+
+
+if ANALIZAR:
+    TABLA_I = analisis.tabla_por_instancia(DATOS, PRINCIPALES, INSTANCIAS_PRACTICA, SEMILLAS_I)
+    TABLA_II = analisis.tabla_por_instancia(DATOS, PRINCIPALES, INSTANCIAS_II, SEMILLAS_I + SEMILLAS_II)
+    analisis.guardar_json(dict(diseno_i=TABLA_I, diseno_ii=TABLA_II), DIR_TABLAS / "tablas.json")
+    print("Diseño (i): 10 instancias × 10 corridas\n")
+    imprimir_tabla(TABLA_I)
+    print("\nDiseño (ii): 5 instancias × 30 corridas\n")
+    imprimir_tabla(TABLA_II)
+    print("\nTabla para el informe (LaTeX):\n")
+    print(analisis.tabla_latex(TABLA_I, PRINCIPALES, INSTANCIAS_PRACTICA, DIR_TABLAS / "tabla_principal.tex"))
+
+%% code
+# =============================================================================
+# 13.3 Pruebas estadísticas entre las cuatro metaheurísticas
+# =============================================================================
+if ANALIZAR:
+    pruebas = {}
+    # Diseño (i): bloques = las 10 instancias, valor = brecha media de 10 corridas.
+    M = analisis.matriz_brechas(DATOS, METAHEURISTICAS, INSTANCIAS_PRACTICA, SEMILLAS_I)
+    fr = analisis.friedman(M)
+    pares = analisis.wilcoxon_por_pares(M, METAHEURISTICAS)
+    pruebas["diseno_i"] = dict(friedman=fr, wilcoxon=pares)
+    print(f"Diseño (i), Friedman: estadístico {fr['estadistico']:.3f}, p = {fr['p']:.4f}")
+    print("  rango medio: " + ", ".join(f"{v} {r:.2f}" for v, r in zip(METAHEURISTICAS, fr["rango_medio"])))
+    for w in pares:
+        print(f"  Wilcoxon {w['a']} vs {w['b']}: brecha media {w['media_a']:.2f} % y {w['media_b']:.2f} %, "
+              f"p = {w['p']:.4f}")
+    # Diseño (ii): en cada instancia, 30 corridas independientes por metaheurística.
+    pruebas["diseno_ii"] = {}
+    print("\nDiseño (ii), Mann-Whitney por instancia (30 corridas):")
+    for inst in INSTANCIAS_II:
+        res = []
+        for a in range(len(METAHEURISTICAS)):
+            for b in range(a + 1, len(METAHEURISTICAS)):
+                r = analisis.mann_whitney_por_instancia(DATOS, METAHEURISTICAS[a], METAHEURISTICAS[b],
+                                                        [inst], SEMILLAS_I + SEMILLAS_II)[0]
+                res.append(dict(a=METAHEURISTICAS[a], b=METAHEURISTICAS[b], **r))
+                print(f"  {inst:<32} {METAHEURISTICAS[a]} vs {METAHEURISTICAS[b]}: "
+                      f"{r['media_a']:.2f} % y {r['media_b']:.2f} %, p = {r['p']:.4f}")
+        pruebas["diseno_ii"][inst] = res
+    analisis.guardar_json(pruebas, DIR_TABLAS / "pruebas.json")
+
+%% code
+# =============================================================================
+# 13.4 Ablación (E13): qué aporta cada componente
+# =============================================================================
+if ANALIZAR:
+    ablacion = {}
+    sem_abl = [s for s in SEMILLAS_ABLACION if s in SEMILLAS_I]
+    for completa, ablada in (("genetico", "genetico_puro"), ("aco", "aco_puro"), ("tabu", "tabu_estricta")):
+        M = analisis.matriz_brechas(DATOS, [completa, ablada], INSTANCIAS_PRACTICA, sem_abl)
+        w = analisis.wilcoxon_por_pares(M, [completa, ablada])[0]
+        mw = analisis.mann_whitney_por_instancia(DATOS, completa, ablada, INSTANCIAS_PRACTICA, sem_abl)
+        ablacion[ablada] = dict(wilcoxon_instancias=w, mann_whitney=mw)
+        print(f"{completa} frente a {ablada}: brecha media {w['media_a']:.2f} % y {w['media_b']:.2f} %, "
+              f"Wilcoxon sobre las 10 instancias p = {w['p']:.4f}")
+        for r in mw:
+            print(f"    {r['instancia']:<32} {r['media_a']:>6.2f} % {r['media_b']:>6.2f} %  p = {r['p']:.4f}")
+    analisis.guardar_json(ablacion, DIR_TABLAS / "ablacion.json")
+
+%% code
+# =============================================================================
+# 13.5 Figuras para el informe y el póster
+# =============================================================================
+INSTANCIA_FIGURAS = "mock_medium_loose"     # convergencia, mapa y comparación con Hexaly
+
+if ANALIZAR:
+    # Diagrama de cajas de las brechas (diseño ii, 30 corridas).
+    analisis.figura_cajas(DATOS, PRINCIPALES, INSTANCIAS_II, SEMILLAS_I + SEMILLAS_II,
+                          DIR_FIGURAS / "cajas_brechas", "Brecha frente a Hexaly, 30 corridas")
+    plt.show()
+    # Convergencia de las cuatro metaheurísticas en una misma instancia.
+    analisis.figura_convergencia(DATOS, METAHEURISTICAS, INSTANCIA_FIGURAS, HEXALY[INSTANCIA_FIGURAS],
+                                 DIR_FIGURAS / f"convergencia_{INSTANCIA_FIGURAS}")
+    plt.show()
+
+%% code
+# =============================================================================
+# 13.6 Mapa de la mejor solución y comparación de depósitos con Hexaly
+# =============================================================================
+from clrp_apoyo.visor import dibujar_solucion
+
+if ANALIZAR:
+    inst = instancia(INSTANCIA_FIGURAS)
+    mejor = min(analisis.seleccionar(DATOS, METAHEURISTICAS, [INSTANCIA_FIGURAS]), key=lambda f: f["costo"])
+    sol = leer_solucion(DIR_RESULTADOS / "final" / "soluciones" / f"{mejor['clave']}.sol.txt").a_solucion(inst)
+    archivo_hexaly = DIR_HEXALY / f"{INSTANCIA_FIGURAS}.sol.txt"
+    paneles = 2 if archivo_hexaly.exists() else 1
+    fig, axs = plt.subplots(1, paneles, figsize=(5.5 * paneles, 5))
+    axs = np.atleast_1d(axs)
+    dibujar_solucion(axs[0], sol, f"{analisis.ETIQUETAS[mejor['variante']]} (semilla {mejor['semilla']}): "
+                                  f"{sol.costo():,.2f}")
+    if archivo_hexaly.exists():
+        hexaly = leer_solucion(archivo_hexaly).a_solucion(inst)
+        dibujar_solucion(axs[1], hexaly, f"Hexaly: {hexaly.costo():,.2f}")
+        propios, de_hexaly = set(sol.depositos_abiertos()), set(hexaly.depositos_abiertos())
+        print(f"Depósitos abiertos: propios {sorted(propios)}; Hexaly {sorted(de_hexaly)}")
+        print(f"  en ambos {sorted(propios & de_hexaly)}; solo propios {sorted(propios - de_hexaly)}; "
+              f"solo Hexaly {sorted(de_hexaly - propios)}")
+    fig.tight_layout()
+    analisis._guardar(fig, DIR_FIGURAS / f"mapa_{INSTANCIA_FIGURAS}")
+    plt.show()
+
+%% code
+# =============================================================================
+# 13.7 Mejoras por vecindario de la VNS y entropía de la feromona del ACO
+# =============================================================================
+if ANALIZAR:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 3.6))
+    # VNS: porcentaje del monto total mejorado que aporta cada vecindario, por instancia.
+    nombres = NOMBRES_VEC
+    for j, inst in enumerate(INSTANCIAS_PRACTICA):
+        fs = [f for f in analisis.seleccionar(DATOS, ["vns"], [inst], SEMILLAS_I) if "por_vecindario" in f]
+        monto = np.array([sum(f["por_vecindario"].get(k, {}).get("monto", 0.0) for f in fs) for k in nombres])
+        if monto.sum() > 0:
+            izquierda = np.concatenate([[0], np.cumsum(monto / monto.sum())[:-1]])
+            for k in range(len(nombres)):
+                ax1.barh(j, monto[k] / monto.sum(), left=izquierda[k], color=plt.cm.tab10(k),
+                         label=nombres[k] if j == 0 else None)
+    ax1.set_yticks(range(len(INSTANCIAS_PRACTICA)), [i.replace("mock_", "") for i in INSTANCIAS_PRACTICA],
+                   fontsize=7)
+    ax1.set_xlabel("fracción del monto mejorado por la sacudida")
+    ax1.legend(fontsize=7, ncol=4, loc="lower center", bbox_to_anchor=(0.5, 1.0))
+    # ACO: entropía de los depósitos a lo largo de la corrida mediana, por instancia.
+    for inst in INSTANCIAS_PRACTICA:
+        fs = sorted([f for f in analisis.seleccionar(DATOS, ["aco"], [inst], SEMILLAS_I) if "entropia" in f],
+                    key=lambda f: f["costo"])
+        if fs:
+            f = fs[(len(fs) - 1) // 2]
+            it, h = zip(*f["entropia"])
+            ax2.plot(np.array(it) / max(it), h, lw=1, label=inst.replace("mock_", ""))
+    ax2.set_xlabel("fracción de las iteraciones de la corrida")
+    ax2.set_ylabel("entropía de la feromona de depósitos")
+    ax2.legend(fontsize=6)
+    fig.tight_layout()
+    analisis._guardar(fig, DIR_FIGURAS / "vns_vecindarios_aco_entropia")
+    plt.show()
+
+%% md
+## 14. Reproducción de corridas guardadas
+
+Cada número del informe se reproduce con la misma semilla y el mismo número de iteraciones (AG03). El modo `reproducir` toma del experimento final la mejor corrida de cada metaheurística en una instancia, la repite sin límite de tiempo con sus iteraciones registradas y comprueba que llega exactamente al mismo costo. Con `VISOR = True` muestra cómo se llegó a la solución reportada; la curva se dibuja por iteración, porque el tiempo de la repetición no es el original (E10).
+
+%% code
+# =============================================================================
+# 14.1 Repetir corridas del experimento final
+# =============================================================================
+INSTANCIA_REPRODUCIR = "mock_small_tight"
+
+
+def iteraciones_de(fila: dict) -> dict:
+    """Topes de iteraciones que reproducen una corrida guardada (AG03)."""
+    if fila["variante"].startswith("genetico"):
+        return dict(max_generaciones=fila["iteraciones"], max_llamadas_vnd=fila["vnd_llamadas"])
+    if fila["variante"].startswith("aco"):
+        return dict(max_iteraciones=fila["iteraciones"], max_llamadas_vnd=fila["vnd_llamadas"])
+    return dict(max_iteraciones=fila["iteraciones"])
+
+
+if MODO == "reproducir":
+    datos = banco.recopilar("final", DIR_RESULTADOS, DIR_PUNTOS_CONTROL)
+    carpeta = DIR_RESULTADOS / "reproduccion"
+    carpeta.mkdir(parents=True, exist_ok=True)
+    for v in METAHEURISTICAS:
+        fila = min(analisis.seleccionar(datos, [v], [INSTANCIA_REPRODUCIR]), key=lambda f: f["costo"])
+        c = Corrida("reproduccion", v, fila["config"], fila["instancia"], fila["semilla"],
+                    fila["tiempo_limite"], etiqueta="reproducción", iteraciones=iteraciones_de(fila))
+        vis = fabrica_visor(c)
+        nuevo = correr(c, carpeta / f"{c.clave}.sol.txt", banco.Observador(visor=vis))
+        if vis is not None:
+            vis.terminar()
+        igual = abs(nuevo["costo"] - fila["costo"]) < 0.005 and nuevo["iteraciones"] == fila["iteraciones"]
+        print(f"{v:<9} semilla {fila['semilla']:>2}, {fila['iteraciones']} iteraciones: "
+              f"guardado {fila['costo']:.2f}, reproducido {nuevo['costo']:.2f} -> "
+              f"{'idéntico' if igual else 'DISTINTO'}")
+
+%% md
+## Comparadores de desarrollo que no están en el cuaderno
+
+Durante el desarrollo se usaron cinco variantes solo como comparadores (E03): el corte simple del decodificador (P04a, etapa 2), la permutación aleatoria como gran ruta inicial del genético (AG06) y el decodificador literal del plan (AG13), ambos de la etapa 3, la evaporación propia de la feromona de los depósitos del ACO (etapa 4) y la sacudida N₄ que solo movía rutas completas (D21, etapa 6). Ninguna se usa en el ajuste ni en el experimento final. Su código y sus resultados están en la etiqueta `etapas-1-a-6` del repositorio y en el registro de decisiones.
+
+%% md
+## Referencias
+
+Claves de las citas del cuaderno:
+
+- **[TA]** Talbi, E.-G.: Metaheuristics: From Design to Implementation. Wiley, Hoboken (2009)
+- **[HB]** Gendreau, M., Potvin, J.-Y. (eds.): Handbook of Metaheuristics, 2nd edn. Springer, New York (2010)
+- **[HB03]**, **[Reeves]**, **[M–C]** Capítulos del Handbook of Metaheuristics editado por Glover y Kochenberger (2003): Reeves (algoritmos genéticos), Moscato y Cotta (algoritmos meméticos) y Dorigo y Stützle (colonia de hormigas). *Edición y datos editoriales por confirmar (pendiente D-a del registro).*
+- **[BH]** Bozorg-Haddad, O., Solgi, M., Loáiciga, H.A.: Meta-heuristic and Evolutionary Algorithms for Engineering Optimization. Wiley, Hoboken (2017)
+- Siarry, P. (ed.): Metaheuristics. Springer, Cham (2016)
+- Du, K.-L., Swamy, M.N.S.: Search and Optimization by Metaheuristics: Techniques and Algorithms Inspired by Nature. Birkhäuser, Cham (2016)
+- Michalewicz, Z., Fogel, D.B.: How to Solve It: Modern Heuristics, 2nd edn. Springer, Berlin (2004)
+
+Fuentes de datos: [especificación técnica del reto](https://app.smiochallenge.com/static/docs/hexaly_smio_spec.pdf), [página del problema](https://smiochallenge.com/en/problem.html), [instancias de práctica y soluciones de Hexaly](https://app.smiochallenge.com/practice) y el [generador y verificador oficial](https://github.com/eduardosalaz/smio_hexaly_challenge_26_generator).

@@ -13,6 +13,10 @@
 #  Al reanudar se saltan las corridas que ya tienen punto de control. El CSV se
 #  puede volver a recopilar desde los puntos de control en cualquier momento.
 #
+#  Las escrituras se reintentan si otro programa (antivirus, git, un
+#  sincronizador) tiene el archivo abierto en ese instante, para que un
+#  bloqueo momentáneo no detenga una ejecución de muchas horas.
+#
 #  El observador que recibe cada metaheurística (E10, E16) guarda la curva de
 #  convergencia, actualiza el medidor de avance cada 2 s y, si se pide, el
 #  visor. Solo lee: no consume números aleatorios ni cambia la búsqueda.
@@ -152,11 +156,37 @@ class Observador:
 # -----------------------------------------------------------------------------
 # 4. Ejecutar un experimento y recopilar sus resultados
 # -----------------------------------------------------------------------------
+def con_reintentos(funcion: Callable, *args, intentos: int = 10, espera: float = 1.0, **kwargs):
+    """Llama a funcion; si falla con un error del sistema de archivos (en
+    Windows, otro programa tiene el archivo abierto en ese instante), espera
+    y vuelve a intentar. Si falla `intentos` veces seguidas, deja pasar el error."""
+    for k in range(intentos):
+        try:
+            return funcion(*args, **kwargs)
+        except OSError:
+            if k == intentos - 1:
+                raise
+            time.sleep(espera)
+
+
 def _escribir_json(ruta: Path, datos: dict) -> None:
     """Escritura atómica: si se interrumpe a la mitad, no queda un archivo roto."""
-    tmp = ruta.with_suffix(".tmp")
-    tmp.write_text(json.dumps(datos, ensure_ascii=False, indent=1), encoding="utf-8")
-    os.replace(tmp, ruta)
+    def escribir():
+        tmp = ruta.with_suffix(".tmp")
+        tmp.write_text(json.dumps(datos, ensure_ascii=False, indent=1), encoding="utf-8")
+        os.replace(tmp, ruta)
+    con_reintentos(escribir)
+
+
+def _agregar_fila(archivo: Path, datos: dict) -> None:
+    def agregar():
+        nuevo = not archivo.exists()
+        with archivo.open("a", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=COLUMNAS)
+            if nuevo:
+                w.writeheader()
+            w.writerow(_fila_csv(datos))
+    con_reintentos(agregar)
 
 
 def _fila_csv(datos: dict) -> dict:
@@ -173,6 +203,7 @@ def ejecutar(nombre: str, corridas: list[Corrida], correr: Callable, dir_resulta
 
     correr(corrida, archivo_solucion, observador) -> dict con los datos de la
     corrida (los de COLUMNAS y los que se quieran guardar además).
+    visor: función que recibe la corrida y devuelve su visor (o None).
     presupuesto_extra y hecho_extra: segundos de corridas que se agregarán
     después o que ya se hicieron en otra llamada (por ejemplo, la confirmación
     de la etapa 7), para que el porcentaje del medidor se refiera al total.
@@ -197,21 +228,19 @@ def ejecutar(nombre: str, corridas: list[Corrida], correr: Callable, dir_resulta
         med.actualizar(None, 0.0)
     archivo_csv = carpeta_res / "corridas.csv"
     for c in pendientes:
-        obs = Observador(med, c, visor)
+        vis = visor(c) if visor is not None else None
+        obs = Observador(med, c, vis)
         inicio = time.perf_counter()
         datos = correr(c, carpeta_res / "soluciones" / f"{c.clave}.sol.txt", obs)
+        if vis is not None:
+            vis.terminar()
         datos.update(experimento=c.experimento, variante=c.variante, etiqueta=c.etiqueta,
                      config=c.config, instancia=c.instancia, semilla=c.semilla,
                      tiempo_limite=c.tiempo, tiempo_total=round(time.perf_counter() - inicio, 2),
                      hora=f"{datetime.now():%Y-%m-%d %H:%M:%S}", clave=c.clave,
                      id_config=c.id_config, convergencia=obs.convergencia)
         _escribir_json(carpeta_pc / f"{c.clave}.json", datos)
-        nuevo = not archivo_csv.exists()
-        with archivo_csv.open("a", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=COLUMNAS)
-            if nuevo:
-                w.writeheader()
-            w.writerow(_fila_csv(datos))
+        _agregar_fila(archivo_csv, datos)
         if med is not None:
             med.terminada(c)
     return recopilar(nombre, dir_resultados, dir_puntos_control)
@@ -224,9 +253,11 @@ def recopilar(nombre: str, dir_resultados: Path, dir_puntos_control: Path) -> li
              for p in sorted((dir_puntos_control / nombre).glob("*.json"))]
     carpeta_res = dir_resultados / nombre
     carpeta_res.mkdir(parents=True, exist_ok=True)
-    with (carpeta_res / "corridas.csv").open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=COLUMNAS)
-        w.writeheader()
-        for d in datos:
-            w.writerow(_fila_csv(d))
+    def escribir():
+        with (carpeta_res / "corridas.csv").open("w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=COLUMNAS)
+            w.writeheader()
+            for d in datos:
+                w.writerow(_fila_csv(d))
+    con_reintentos(escribir)
     return datos

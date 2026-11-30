@@ -1,0 +1,122 @@
+{
+ "iteraciones": 8684,
+ "vnd_llamadas": 868,
+ "iteracion_mejor": 6880,
+ "tiempo": 60.005,
+ "tiempo_mejor": 46.063,
+ "costo": 30962.23,
+ "referencia": null,
+ "brecha": null,
+ "depositos": [
+  2,
+  3,
+  4,
+  5,
+  7,
+  8,
+  9,
+  10
+ ],
+ "rutas": 53,
+ "factible_propio": true,
+ "factible_oficial": true,
+ "costo_oficial": 30962.23,
+ "experimento": "ajuste",
+ "variante": "aco",
+ "etiqueta": "malla 12",
+ "config": {
+  "hormigas": 20,
+  "alpha": 1.0,
+  "beta": 2.0,
+  "rho": 0.1
+ },
+ "instancia": "diag_small_loose",
+ "semilla": 103,
+ "tiempo_limite": 60.0,
+ "tiempo_total": 60.01,
+ "hora": "2026-11-29 01:31:17",
+ "clave": "aco__d0116d42__diag_small_loose__s103",
+ "id_config": "d0116d42",
+ "convergencia": [
+  [
+   1,
+   0.021,
+   60872.71
+  ],
+  [
+   2,
+   0.03,
+   59217.28
+  ],
+  [
+   3,
+   0.038,
+   58526.11
+  ],
+  [
+   6,
+   0.061,
+   55012.87
+  ],
+  [
+   10,
+   0.184,
+   34219.11
+  ],
+  [
+   30,
+   0.358,
+   33250.17
+  ],
+  [
+   40,
+   0.425,
+   32265.13
+  ],
+  [
+   60,
+   0.521,
+   32018.93
+  ],
+  [
+   80,
+   0.781,
+   31266.53
+  ],
+  [
+   100,
+   0.905,
+   31181.93
+  ],
+  [
+   180,
+   1.292,
+   31108.43
+  ],
+  [
+   190,
+   1.343,
+   31018.93
+  ],
+  [
+   1500,
+   9.778,
+   31014.23
+  ],
+  [
+   3700,
+   23.952,
+   31012.23
+  ],
+  [
+   5030,
+   32.714,
+   30967.83
+  ],
+  [
+   6880,
+   46.064,
+   30962.23
+  ]
+ ]
+}

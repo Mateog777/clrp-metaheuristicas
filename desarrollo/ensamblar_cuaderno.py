@@ -461,6 +461,9 @@ def leer_texto(nombre: str) -> list[tuple[str, str]]:
     return celdas
 
 
+DISENO = {"seccion6": "genetico", "seccion7": "aco", "seccion8": "tabu", "seccion9": "vns"}
+
+
 def celda(tipo: str, texto: str):
     return nbf.v4.new_markdown_cell(texto) if tipo == "md" else nbf.v4.new_code_cell(texto)
 
@@ -499,6 +502,8 @@ def main() -> None:
     for seccion, mods in SECCIONES:
         cab = leer_texto(f"{seccion}.txt")
         nb.cells.append(celda(*cab[0]))                      # título de la sección
+        if seccion in DISENO:                                # diseño de la metaheurística
+            nb.cells.append(celda("md", (TEXTOS / f"diseno_{DISENO[seccion]}.md").read_text(encoding="utf-8")))
         if seccion == "seccion3":
             nb.cells.append(celda("code", "# Imports comunes a todas las secciones de código.\n"
                                   + imports_comunes(imports_std)))
@@ -510,7 +515,7 @@ def main() -> None:
                 if titulo:
                     nb.cells.append(celda("md", f"#### {titulo}"))
                 nb.cells.append(celda("code", codigo))
-    for nombre in ("seccion10_12.txt",):                # secciones de experimentos
+    for nombre in ("seccion10_12.txt", "seccion13_14.txt"):                # secciones de experimentos
         for tipo, texto in leer_texto(nombre):
             nb.cells.append(celda(tipo, texto))
     nbf.write(nb, SALIDA)

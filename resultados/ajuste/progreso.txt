@@ -1,0 +1,4 @@
+Actualizado: 2026-11-29 21:13:55
+[█████████████████████████████░]  95.2 %   ajuste: 1/14 corridas
+Corrida actual: genetico · extensión c_mutacion=0.25 · diag_small_loose · semilla 102 · 36/60 s
+Transcurrido 1 min 36 s · restante ≈ 52 min 23 s · última fila guardada: 21:13:18

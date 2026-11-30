@@ -1,0 +1,828 @@
+{
+  "elegidas": {
+    "genetico": {
+      "tam_poblacion": 50,
+      "c_mutacion": 0.5
+    },
+    "aco": {
+      "hormigas": 30,
+      "alpha": 1.0,
+      "beta": 2.0,
+      "rho": 0.1
+    },
+    "tabu": {
+      "permanencia": [
+        10,
+        20
+      ],
+      "iter_sin_mejora": 1000
+    },
+    "vns": {
+      "k_max": 4,
+      "intensidad": [
+        3,
+        8
+      ]
+    }
+  },
+  "confirmacion": [
+    {
+      "variante": "genetico",
+      "parametro": "k_memetico",
+      "valor": 5,
+      "pares": 14,
+      "media_a": 1.7620367894888234,
+      "media_b": 1.2452368648651253,
+      "p": 0.267578125,
+      "cambia": false
+    },
+    {
+      "variante": "genetico",
+      "parametro": "k_memetico",
+      "valor": 20,
+      "pares": 14,
+      "media_a": 2.010303085623346,
+      "media_b": 1.2452368648651253,
+      "p": 0.0245361328125,
+      "cambia": false
+    },
+    {
+      "variante": "aco",
+      "parametro": "k_busqueda",
+      "valor": 5,
+      "pares": 14,
+      "media_a": 2.8136288426206564,
+      "media_b": 2.7916911528036557,
+      "p": 0.5015869140625,
+      "cambia": false
+    },
+    {
+      "variante": "aco",
+      "parametro": "k_busqueda",
+      "valor": 20,
+      "pares": 14,
+      "media_a": 3.0657180685693377,
+      "media_b": 2.7916911528036557,
+      "p": 0.216552734375,
+      "cambia": false
+    },
+    {
+      "variante": "aco",
+      "parametro": "razon_factor",
+      "valor": 1,
+      "pares": 14,
+      "media_a": 3.1878458393009312,
+      "media_b": 2.7916911528036557,
+      "p": 0.046399461870904636,
+      "cambia": false
+    },
+    {
+      "variante": "aco",
+      "parametro": "razon_factor",
+      "valor": 4,
+      "pares": 14,
+      "media_a": 3.0975583873823536,
+      "media_b": 2.7916911528036557,
+      "p": 0.02312980249735946,
+      "cambia": false
+    },
+    {
+      "variante": "tabu",
+      "parametro": "mu",
+      "valor": 50,
+      "pares": 14,
+      "media_a": 2.950860859823329,
+      "media_b": 2.2089603606811195,
+      "p": 0.067626953125,
+      "cambia": false
+    }
+  ],
+  "mejores_conocidas_mallas": {
+    "diag_medium_tight": 65521.95,
+    "diag_small_asym_depot_binding": 38783.86,
+    "diag_small_asym_vehicle_binding": 41084.09,
+    "diag_small_loose": 30304.27,
+    "diag_small_loose_clustered": 24177.04
+  },
+  "mallas": {
+    "genetico": [
+      {
+        "id_config": "d3a71ca2",
+        "etiqueta": "malla 4",
+        "config": {
+          "tam_poblacion": 50,
+          "c_mutacion": 0.5
+        },
+        "corridas": 14,
+        "desv_media": 1.2452368648651253,
+        "rango_medio": 2.7857142857142856,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "036ca388",
+        "etiqueta": "malla 1",
+        "config": {
+          "tam_poblacion": 30,
+          "c_mutacion": 0.5
+        },
+        "corridas": 14,
+        "desv_media": 1.4565959730318208,
+        "rango_medio": 3.642857142857143,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "ea1e28e7",
+        "etiqueta": "malla 5",
+        "config": {
+          "tam_poblacion": 50,
+          "c_mutacion": 1.0
+        },
+        "corridas": 14,
+        "desv_media": 1.8763305293988772,
+        "rango_medio": 3.357142857142857,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "490881ac",
+        "etiqueta": "malla 7",
+        "config": {
+          "tam_poblacion": 100,
+          "c_mutacion": 0.5
+        },
+        "corridas": 14,
+        "desv_media": 1.9515809518331693,
+        "rango_medio": 4.0,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "d0b87107",
+        "etiqueta": "malla 2",
+        "config": {
+          "tam_poblacion": 30,
+          "c_mutacion": 1.0
+        },
+        "corridas": 14,
+        "desv_media": 2.046887540878488,
+        "rango_medio": 5.142857142857143,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "26c70dfb",
+        "etiqueta": "malla 8",
+        "config": {
+          "tam_poblacion": 100,
+          "c_mutacion": 1.0
+        },
+        "corridas": 14,
+        "desv_media": 2.367940141280606,
+        "rango_medio": 5.142857142857143,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "37e4ee54",
+        "etiqueta": "malla 6",
+        "config": {
+          "tam_poblacion": 50,
+          "c_mutacion": 2.0
+        },
+        "corridas": 14,
+        "desv_media": 2.8393748321172567,
+        "rango_medio": 6.357142857142857,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "c22549c6",
+        "etiqueta": "malla 3",
+        "config": {
+          "tam_poblacion": 30,
+          "c_mutacion": 2.0
+        },
+        "corridas": 14,
+        "desv_media": 2.915334190509131,
+        "rango_medio": 6.785714285714286,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "ecd07d29",
+        "etiqueta": "malla 9",
+        "config": {
+          "tam_poblacion": 100,
+          "c_mutacion": 2.0
+        },
+        "corridas": 14,
+        "desv_media": 3.469673063346891,
+        "rango_medio": 7.785714285714286,
+        "todas_factibles": true
+      }
+    ],
+    "aco": [
+      {
+        "id_config": "80ade663",
+        "etiqueta": "malla 21",
+        "config": {
+          "hormigas": 30,
+          "alpha": 1.0,
+          "beta": 2.0,
+          "rho": 0.1
+        },
+        "corridas": 14,
+        "desv_media": 2.7916911528036557,
+        "rango_medio": 10.285714285714286,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "d0116d42",
+        "etiqueta": "malla 12",
+        "config": {
+          "hormigas": 20,
+          "alpha": 1.0,
+          "beta": 2.0,
+          "rho": 0.1
+        },
+        "corridas": 14,
+        "desv_media": 2.827783380099319,
+        "rango_medio": 9.357142857142858,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "3d819649",
+        "etiqueta": "malla 9",
+        "config": {
+          "hormigas": 10,
+          "alpha": 1.0,
+          "beta": 5.0,
+          "rho": 0.1
+        },
+        "corridas": 14,
+        "desv_media": 2.877062987331712,
+        "rango_medio": 11.142857142857142,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "5ed83304",
+        "etiqueta": "malla 15",
+        "config": {
+          "hormigas": 20,
+          "alpha": 1.0,
+          "beta": 3.0,
+          "rho": 0.1
+        },
+        "corridas": 14,
+        "desv_media": 2.8936042747727133,
+        "rango_medio": 10.214285714285714,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "bd5bb5e9",
+        "etiqueta": "malla 10",
+        "config": {
+          "hormigas": 20,
+          "alpha": 1.0,
+          "beta": 2.0,
+          "rho": 0.02
+        },
+        "corridas": 14,
+        "desv_media": 2.9127732859509043,
+        "rango_medio": 11.857142857142858,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "6d854d9e",
+        "etiqueta": "malla 22",
+        "config": {
+          "hormigas": 30,
+          "alpha": 1.0,
+          "beta": 3.0,
+          "rho": 0.02
+        },
+        "corridas": 14,
+        "desv_media": 2.9711552113200597,
+        "rango_medio": 13.142857142857142,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "428a0a0a",
+        "etiqueta": "malla 3",
+        "config": {
+          "hormigas": 10,
+          "alpha": 1.0,
+          "beta": 2.0,
+          "rho": 0.1
+        },
+        "corridas": 14,
+        "desv_media": 2.9816721961073362,
+        "rango_medio": 13.571428571428571,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "d3629ce5",
+        "etiqueta": "malla 5",
+        "config": {
+          "hormigas": 10,
+          "alpha": 1.0,
+          "beta": 3.0,
+          "rho": 0.05
+        },
+        "corridas": 14,
+        "desv_media": 2.9898206829051475,
+        "rango_medio": 13.642857142857142,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "6769f277",
+        "etiqueta": "malla 11",
+        "config": {
+          "hormigas": 20,
+          "alpha": 1.0,
+          "beta": 2.0,
+          "rho": 0.05
+        },
+        "corridas": 14,
+        "desv_media": 2.9931560506675283,
+        "rango_medio": 12.785714285714286,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "74516dbf",
+        "etiqueta": "malla 7",
+        "config": {
+          "hormigas": 10,
+          "alpha": 1.0,
+          "beta": 5.0,
+          "rho": 0.02
+        },
+        "corridas": 14,
+        "desv_media": 2.9963063544519413,
+        "rango_medio": 14.714285714285714,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "805dc504",
+        "etiqueta": "malla 24",
+        "config": {
+          "hormigas": 30,
+          "alpha": 1.0,
+          "beta": 3.0,
+          "rho": 0.1
+        },
+        "corridas": 14,
+        "desv_media": 3.0032976694921816,
+        "rango_medio": 14.142857142857142,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "2e1dc253",
+        "etiqueta": "malla 2",
+        "config": {
+          "hormigas": 10,
+          "alpha": 1.0,
+          "beta": 2.0,
+          "rho": 0.05
+        },
+        "corridas": 14,
+        "desv_media": 3.0103531738371188,
+        "rango_medio": 14.571428571428571,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "a646e423",
+        "etiqueta": "malla 23",
+        "config": {
+          "hormigas": 30,
+          "alpha": 1.0,
+          "beta": 3.0,
+          "rho": 0.05
+        },
+        "corridas": 14,
+        "desv_media": 3.0124615859605157,
+        "rango_medio": 13.928571428571429,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "f5aca322",
+        "etiqueta": "malla 8",
+        "config": {
+          "hormigas": 10,
+          "alpha": 1.0,
+          "beta": 5.0,
+          "rho": 0.05
+        },
+        "corridas": 14,
+        "desv_media": 3.0160356583411168,
+        "rango_medio": 15.071428571428571,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "c76410c0",
+        "etiqueta": "malla 17",
+        "config": {
+          "hormigas": 20,
+          "alpha": 1.0,
+          "beta": 5.0,
+          "rho": 0.05
+        },
+        "corridas": 14,
+        "desv_media": 3.0164683883131853,
+        "rango_medio": 15.285714285714286,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "25e35a5f",
+        "etiqueta": "malla 18",
+        "config": {
+          "hormigas": 20,
+          "alpha": 1.0,
+          "beta": 5.0,
+          "rho": 0.1
+        },
+        "corridas": 14,
+        "desv_media": 3.026831642608418,
+        "rango_medio": 13.214285714285714,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "f3093aa9",
+        "etiqueta": "malla 16",
+        "config": {
+          "hormigas": 20,
+          "alpha": 1.0,
+          "beta": 5.0,
+          "rho": 0.02
+        },
+        "corridas": 14,
+        "desv_media": 3.0318036730536586,
+        "rango_medio": 15.428571428571429,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "20467920",
+        "etiqueta": "malla 13",
+        "config": {
+          "hormigas": 20,
+          "alpha": 1.0,
+          "beta": 3.0,
+          "rho": 0.02
+        },
+        "corridas": 14,
+        "desv_media": 3.0399768249196173,
+        "rango_medio": 16.071428571428573,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "b1924abb",
+        "etiqueta": "malla 19",
+        "config": {
+          "hormigas": 30,
+          "alpha": 1.0,
+          "beta": 2.0,
+          "rho": 0.02
+        },
+        "corridas": 14,
+        "desv_media": 3.047633103848895,
+        "rango_medio": 14.071428571428571,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "d1908c06",
+        "etiqueta": "malla 14",
+        "config": {
+          "hormigas": 20,
+          "alpha": 1.0,
+          "beta": 3.0,
+          "rho": 0.05
+        },
+        "corridas": 14,
+        "desv_media": 3.059975700406087,
+        "rango_medio": 13.928571428571429,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "14ad6e72",
+        "etiqueta": "malla 25",
+        "config": {
+          "hormigas": 30,
+          "alpha": 1.0,
+          "beta": 5.0,
+          "rho": 0.02
+        },
+        "corridas": 14,
+        "desv_media": 3.061557241411991,
+        "rango_medio": 14.357142857142858,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "ccadb28c",
+        "etiqueta": "malla 6",
+        "config": {
+          "hormigas": 10,
+          "alpha": 1.0,
+          "beta": 3.0,
+          "rho": 0.1
+        },
+        "corridas": 14,
+        "desv_media": 3.0730577978933247,
+        "rango_medio": 13.714285714285714,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "c4f3aa06",
+        "etiqueta": "malla 4",
+        "config": {
+          "hormigas": 10,
+          "alpha": 1.0,
+          "beta": 3.0,
+          "rho": 0.02
+        },
+        "corridas": 14,
+        "desv_media": 3.0805074435120496,
+        "rango_medio": 17.785714285714285,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "72fbf00c",
+        "etiqueta": "malla 1",
+        "config": {
+          "hormigas": 10,
+          "alpha": 1.0,
+          "beta": 2.0,
+          "rho": 0.02
+        },
+        "corridas": 14,
+        "desv_media": 3.081094839260176,
+        "rango_medio": 17.142857142857142,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "f9b6c7c2",
+        "etiqueta": "malla 26",
+        "config": {
+          "hormigas": 30,
+          "alpha": 1.0,
+          "beta": 5.0,
+          "rho": 0.05
+        },
+        "corridas": 14,
+        "desv_media": 3.1058893759685167,
+        "rango_medio": 16.285714285714285,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "e99bebaa",
+        "etiqueta": "malla 20",
+        "config": {
+          "hormigas": 30,
+          "alpha": 1.0,
+          "beta": 2.0,
+          "rho": 0.05
+        },
+        "corridas": 14,
+        "desv_media": 3.1340063278704853,
+        "rango_medio": 15.642857142857142,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "4805a8df",
+        "etiqueta": "malla 27",
+        "config": {
+          "hormigas": 30,
+          "alpha": 1.0,
+          "beta": 5.0,
+          "rho": 0.1
+        },
+        "corridas": 14,
+        "desv_media": 3.152568475118656,
+        "rango_medio": 16.642857142857142,
+        "todas_factibles": true
+      }
+    ],
+    "tabu": [
+      {
+        "id_config": "79400ed4",
+        "etiqueta": "malla 9",
+        "config": {
+          "permanencia": [
+            10,
+            20
+          ],
+          "iter_sin_mejora": 1000
+        },
+        "corridas": 14,
+        "desv_media": 2.2089603606811195,
+        "rango_medio": 3.25,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "7ba67cd1",
+        "etiqueta": "malla 5",
+        "config": {
+          "permanencia": [
+            7,
+            15
+          ],
+          "iter_sin_mejora": 500
+        },
+        "corridas": 14,
+        "desv_media": 2.374600409408973,
+        "rango_medio": 3.607142857142857,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "ecfaf945",
+        "etiqueta": "malla 6",
+        "config": {
+          "permanencia": [
+            7,
+            15
+          ],
+          "iter_sin_mejora": 1000
+        },
+        "corridas": 14,
+        "desv_media": 2.4664974622079248,
+        "rango_medio": 4.464285714285714,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "d2a0dfd3",
+        "etiqueta": "malla 3",
+        "config": {
+          "permanencia": [
+            5,
+            10
+          ],
+          "iter_sin_mejora": 1000
+        },
+        "corridas": 14,
+        "desv_media": 2.500671615616766,
+        "rango_medio": 4.357142857142857,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "c2152986",
+        "etiqueta": "malla 8",
+        "config": {
+          "permanencia": [
+            10,
+            20
+          ],
+          "iter_sin_mejora": 500
+        },
+        "corridas": 14,
+        "desv_media": 2.6201033807739464,
+        "rango_medio": 4.607142857142857,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "74d3f07c",
+        "etiqueta": "malla 2",
+        "config": {
+          "permanencia": [
+            5,
+            10
+          ],
+          "iter_sin_mejora": 500
+        },
+        "corridas": 14,
+        "desv_media": 2.829458793071236,
+        "rango_medio": 5.357142857142857,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "42c90ff0",
+        "etiqueta": "malla 7",
+        "config": {
+          "permanencia": [
+            10,
+            20
+          ],
+          "iter_sin_mejora": 200
+        },
+        "corridas": 14,
+        "desv_media": 2.8331403148068834,
+        "rango_medio": 5.714285714285714,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "a912a5ad",
+        "etiqueta": "malla 4",
+        "config": {
+          "permanencia": [
+            7,
+            15
+          ],
+          "iter_sin_mejora": 200
+        },
+        "corridas": 14,
+        "desv_media": 3.0450149749782405,
+        "rango_medio": 6.642857142857143,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "ede75c28",
+        "etiqueta": "malla 1",
+        "config": {
+          "permanencia": [
+            5,
+            10
+          ],
+          "iter_sin_mejora": 200
+        },
+        "corridas": 14,
+        "desv_media": 3.199708943919954,
+        "rango_medio": 7.0,
+        "todas_factibles": true
+      }
+    ],
+    "vns": [
+      {
+        "id_config": "24f4f24c",
+        "etiqueta": "malla 6",
+        "config": {
+          "k_max": 4,
+          "intensidad": [
+            3,
+            8
+          ]
+        },
+        "corridas": 14,
+        "desv_media": 0.6512789266391118,
+        "rango_medio": 2.0714285714285716,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "9e9ba332",
+        "etiqueta": "malla 5",
+        "config": {
+          "k_max": 4,
+          "intensidad": [
+            2,
+            5
+          ]
+        },
+        "corridas": 14,
+        "desv_media": 0.7161509135835308,
+        "rango_medio": 2.2142857142857144,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "95a40207",
+        "etiqueta": "malla 4",
+        "config": {
+          "k_max": 4,
+          "intensidad": [
+            1,
+            3
+          ]
+        },
+        "corridas": 14,
+        "desv_media": 1.089142557838203,
+        "rango_medio": 3.4285714285714284,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "1c10ec9a",
+        "etiqueta": "malla 1",
+        "config": {
+          "k_max": 3,
+          "intensidad": [
+            1,
+            3
+          ]
+        },
+        "corridas": 14,
+        "desv_media": 1.5344603218536463,
+        "rango_medio": 3.9285714285714284,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "494d4f50",
+        "etiqueta": "malla 3",
+        "config": {
+          "k_max": 3,
+          "intensidad": [
+            3,
+            8
+          ]
+        },
+        "corridas": 14,
+        "desv_media": 1.6900214231616015,
+        "rango_medio": 4.428571428571429,
+        "todas_factibles": true
+      },
+      {
+        "id_config": "69a5ab22",
+        "etiqueta": "malla 2",
+        "config": {
+          "k_max": 3,
+          "intensidad": [
+            2,
+            5
+          ]
+        },
+        "corridas": 14,
+        "desv_media": 1.9134474485048345,
+        "rango_medio": 4.928571428571429,
+        "todas_factibles": true
+      }
+    ]
+  }
+}

@@ -66,6 +66,18 @@ def tiempo_limite(nombre: str) -> float:
 # =============================================================================
 # 10.2 Una corrida: resolver, escribir y verificar
 # =============================================================================
+import json
+
+from clrp_apoyo import analisis, banco
+from clrp_apoyo.banco import Corrida
+from clrp_apoyo.visor import Visor
+
+
+def fabrica_visor(corrida):
+    """Visor de una corrida (E10): solo en demostración y reproducción, si VISOR."""
+    return Visor(corrida.variante, corrida.instancia, HEXALY.get(corrida.instancia)) if VISOR else None
+
+
 _INSTANCIAS: dict[str, tuple] = {}
 
 
@@ -101,10 +113,19 @@ def correr(corrida, archivo_sol: Path, observador) -> dict:
         datos = dict(iteraciones=getattr(r, campo_it), vnd_llamadas=getattr(r, "vnd_llamadas", 0),
                      iteracion_mejor=getattr(r, campo_mejor), tiempo=round(r.tiempo, 3),
                      tiempo_mejor=round(r.tiempo_mejor, 3))
-    # Verificación: la propia sobre la solución y la oficial sobre el archivo escrito.
-    escribir_solucion(sol, archivo_sol)
+        # Datos para las figuras de la etapa 8: mejoras por vecindario de la VNS
+        # y entropía de la feromona de los depósitos del ACO (unos 200 puntos).
+        if clase is VNS:
+            datos["por_vecindario"] = {k: {c: float(x) for c, x in v.items()} for k, v in r.por_vecindario.items()}
+        if clase is ColoniaCLRP and r.traza:
+            paso = max(1, len(r.traza) // 200)
+            datos["entropia"] = [(t["iteracion"], round(float(t["entropia_depositos"]), 4)) for t in r.traza[::paso]]
+    # Verificación: la propia sobre la solución y la oficial sobre el archivo
+    # escrito. Escribir y leer se reintentan si otro programa tiene el archivo
+    # abierto en ese instante (banco.con_reintentos).
+    banco.con_reintentos(escribir_solucion, sol, archivo_sol)
     propio = verificar_solucion(sol)
-    oficial = verificar_oficial(ruta_instancia(corrida.instancia), archivo_sol)
+    oficial = banco.con_reintentos(verificar_oficial, ruta_instancia(corrida.instancia), archivo_sol)
     costo = sol.costo()
     referencia = HEXALY.get(corrida.instancia)
     datos.update(costo=round(costo, 2), referencia=referencia,
@@ -119,41 +140,41 @@ def correr(corrida, archivo_sol: Path, observador) -> dict:
     return datos
 
 
-import json  # noqa: E402
-
-from clrp_apoyo import analisis, banco  # noqa: E402
-from clrp_apoyo.banco import Corrida  # noqa: E402
-
 %% code
 # =============================================================================
-# 10.3 Modo demostración: una corrida corta de cada metaheurística
+# 10.3 Modo demostración: una corrida corta de cada metaheurística, con visor
 # =============================================================================
-#  También sirve como prueba de humo antes de las ejecuciones largas: usa el
+#  Sirve también como prueba de humo antes de las ejecuciones largas: usa el
 #  banco completo (verificadores, puntos de control, CSV y medidor). Si se
-#  interrumpe y se vuelve a ejecutar, salta las corridas ya hechas.
+#  interrumpe, al volver a ejecutar continúa donde iba; si ya terminó, empieza
+#  de nuevo para volver a mostrar el visor.
 TIEMPO_DEMO = 20.0
-INSTANCIAS_DEMO = ["mock_small_consolidation", "mock_medium_loose"]
+INSTANCIA_DEMO = "mock_small_tight"
 
 if MODO == "demo":
-    corridas = [Corrida("demo", v, {}, nombre, 1, 0.0 if v == "vnd" else TIEMPO_DEMO, etiqueta="por defecto")
-                for nombre in INSTANCIAS_DEMO for v in ["vnd"] + METAHEURISTICAS]
-    filas = banco.ejecutar("demo", corridas, correr, DIR_RESULTADOS, DIR_PUNTOS_CONTROL)
-    print(f"\n{'variante':<10} {'instancia':<28} {'costo':>10} {'brecha':>8} {'verificadores':>14} "
-          f"{'límite':>7} {'total':>7}")
+    corridas = [Corrida("demo", v, {}, INSTANCIA_DEMO, 1, TIEMPO_DEMO, etiqueta="por defecto")
+                for v in METAHEURISTICAS]
+    carpeta = DIR_PUNTOS_CONTROL / "demo"
+    if carpeta.exists() and {p.stem for p in carpeta.glob("*.json")} >= {c.clave for c in corridas}:
+        for p in carpeta.glob("*.json"):
+            p.unlink()
+    filas = banco.ejecutar("demo", corridas, correr, DIR_RESULTADOS, DIR_PUNTOS_CONTROL, visor=fabrica_visor)
+    print(f"\n{'variante':<10} {'costo':>10} {'brecha':>8} {'verificadores':>14} {'límite':>7} {'total':>7}")
     for f in filas:
-        print(f"{f['variante']:<10} {f['instancia']:<28} {f['costo']:>10.2f} {f['brecha']:>7.2f}% "
+        print(f"{f['variante']:<10} {f['costo']:>10.2f} {f['brecha']:>7.2f}% "
               f"{'ambos OK' if f['factible_propio'] and f['factible_oficial'] else 'FALLA':>14} "
               f"{f['tiempo_limite']:>6.0f}s {f['tiempo_total']:>6.1f}s")
 
 %% md
 ## 11. Etapa 7: ajuste de parámetros
 
-Método fuera de línea en los pasos de Hoos y Stützle [HB cap. 2, §7.4, p. 51] (E08):
+Método fuera de línea en los pasos del Handbook [HB cap. 2, §7.4, p. 51] (E08):
 
 1. **Exploración.** Hecha en las etapas 3 a 6; dio los rangos de las mallas.
 2. **Parámetros robustos fijos:** k = 10 (genético y ACO), p_c = 0,9, τ_max/τ_min = 2n, μ = 10, ronda de depósitos cada 50 iteraciones, 25 vecinos, segmentos de 1 a 3 clientes y 50 sorteos.
 3. **Mallas completas de los parámetros sensibles:** genético 3 × 3, ACO 3 × 3 × 3, tabú 3 × 3 y VNS 2 × 3 (51 configuraciones).
 4. **Confirmación secuencial** de los fijados alrededor de la ganadora: un valor fijado cambia solo si la alternativa mejora con significancia (Wilcoxon pareado sobre los 14 pares, p < 0,05).
+5. **Extensión en el borde.** Donde la ganadora quedó en el extremo de un rango con una tendencia clara (c del genético, iteraciones sin mejora de la tabú e intensidad de la VNS), se prueba un nivel más allá con el mismo criterio del paso 4, para que el rango contenga los buenos valores (paso 1).
 
 Cada configuración corre en las 5 instancias de ajuste, con 3 semillas en las pequeñas y 2 en la mediana (14 corridas), semillas 101 a 103, disjuntas de las del experimento final y con los mismos tiempos (E09). Se elige por la desviación porcentual media frente a la mejor solución conocida de cada instancia de ajuste [TA pp. 60–61], con el rango medio como desempate [TA pp. 64–65]. Ninguna instancia de práctica se usa para ajustar.
 
@@ -174,6 +195,15 @@ CONFIRMACION = [("genetico", "k_memetico", [5, 20]),
                 ("aco", "k_busqueda", [5, 20]),
                 ("aco", "razon_factor", [1, 4]),
                 ("tabu", "mu", [50])]
+# Paso 5: extensión en el borde. En la malla, la mejor configuración quedó en
+# el extremo del rango de c (genético), de las iteraciones sin mejora (tabú) y
+# de la intensidad (VNS), con una tendencia monótona en los tres. Como el HB
+# pide rangos que contengan los buenos valores (paso 1), se prueba un nivel más
+# allá de cada borde, con el mismo criterio del paso 4.
+EXTENSION = [("genetico", "c_mutacion", [0.25]),
+             ("tabu", "iter_sin_mejora", [2000]),
+             ("vns", "intensidad", [[4, 12]])]
+PASOS = [("confirmación", *p) for p in CONFIRMACION] + [("extensión", *p) for p in EXTENSION]
 
 
 def semillas_ajuste(nombre: str) -> list[int]:
@@ -189,9 +219,10 @@ def presupuesto_ajuste(n_configs: int) -> float:
     return n_configs * sum(tiempo_limite(n) * len(semillas_ajuste(n)) for n in INSTANCIAS_AJUSTE)
 
 
-print(f"Configuraciones: {sum(len(m) for m in MALLAS.values())} de las mallas + "
-      f"{sum(len(v) for _, _, v in CONFIRMACION)} de confirmación; "
-      f"presupuesto ≈ {presupuesto_ajuste(sum(len(m) for m in MALLAS.values()) + 7) / 3600:.1f} h")
+N_PASOS = sum(len(valores) for *_, valores in PASOS)
+print(f"Configuraciones: {sum(len(m) for m in MALLAS.values())} de las mallas + {N_PASOS} de "
+      f"confirmación y extensión; presupuesto ≈ "
+      f"{presupuesto_ajuste(sum(len(m) for m in MALLAS.values()) + N_PASOS) / 3600:.1f} h")
 
 %% code
 # =============================================================================
@@ -202,7 +233,7 @@ ARCHIVO_ELEGIDAS = DIR_RESULTADOS / "ajuste" / "configuraciones_elegidas.json"
 if MODO == "ajuste":
     # Pasos 1-3: las cuatro mallas.
     n_mallas = sum(len(m) for m in MALLAS.values())
-    n_conf = sum(len(v) for _, _, v in CONFIRMACION)
+    n_conf = N_PASOS
     corridas = [c for v, malla in MALLAS.items()
                 for i, cfg in enumerate(malla, 1) for c in corridas_ajuste(v, cfg, f"malla {i}")]
     filas = banco.ejecutar("ajuste", corridas, correr, DIR_RESULTADOS, DIR_PUNTOS_CONTROL,
@@ -217,11 +248,11 @@ if MODO == "ajuste":
 
     # Paso 4: confirmación secuencial alrededor de la ganadora.
     decisiones, hechas_conf = [], 0
-    for v, param, valores in CONFIRMACION:
+    for paso, v, param, valores in PASOS:
         base = elegidas[v]
         alternativas = [dict(base, **{param: x}) for x in valores]
         corridas = [c for cfg in alternativas
-                    for c in corridas_ajuste(v, cfg, f"confirmación {param}={cfg[param]}")]
+                    for c in corridas_ajuste(v, cfg, f"{paso} {param}={cfg[param]}")]
         filas = banco.ejecutar("ajuste", corridas, correr, DIR_RESULTADOS, DIR_PUNTOS_CONTROL,
                                hecho_extra=presupuesto_ajuste(n_mallas + hechas_conf),
                                presupuesto_extra=presupuesto_ajuste(n_conf - hechas_conf - len(alternativas)))
@@ -232,7 +263,8 @@ if MODO == "ajuste":
             prueba = analisis.wilcoxon_pareado(filas, Corrida("ajuste", v, cfg, "", 0, 0).id_config,
                                                id_base, mejores)
             mejora = prueba["media_a"] < prueba["media_b"] and prueba["p"] < 0.05
-            decisiones.append(dict(variante=v, parametro=param, valor=cfg[param], **prueba, cambia=mejora))
+            decisiones.append(dict(paso=paso, variante=v, parametro=param, valor=cfg[param], **prueba,
+                                   cambia=mejora))
             if mejora and (mejor_alt is None or prueba["media_a"] < mejor_alt[1]):
                 mejor_alt = (cfg, prueba["media_a"])
         if mejor_alt is not None:
@@ -245,11 +277,36 @@ if MODO == "ajuste":
     print("\nConfiguraciones elegidas:")
     for v, cfg in elegidas.items():
         print(f"  {v:<9} {cfg}")
-    print("\nConfirmación (paso 4):")
+    print("\nConfirmación (paso 4) y extensión en el borde (paso 5):")
     for d in decisiones:
-        print(f"  {d['variante']:<9} {d['parametro']}={d['valor']!s:<4} desviación media "
+        print(f"  {d['paso']:<12} {d['variante']:<9} {d['parametro']}={d['valor']!s:<8} desviación media "
               f"{d['media_a']:.3f} % frente a {d['media_b']:.3f} %, p = {d['p']:.3f} -> "
-              f"{'cambia' if d['cambia'] else 'se mantiene el valor fijado'}")
+              f"{'cambia' if d['cambia'] else 'se mantiene'}")
+
+%% code
+# =============================================================================
+# 11.3 Análisis del ajuste: efectos de los parámetros, mallas y parámetros finales
+# =============================================================================
+import matplotlib.pyplot as plt
+
+if MODO in ("ajuste", "analisis") and ARCHIVO_ELEGIDAS.exists():
+    filas = banco.recopilar("ajuste", DIR_RESULTADOS, DIR_PUNTOS_CONTROL)
+    info = json.loads(ARCHIVO_ELEGIDAS.read_text(encoding="utf-8"))
+    mejores, elegidas = info["mejores_conocidas_mallas"], info["elegidas"]
+    sensibles = {v: list(m[0]) for v, m in MALLAS.items()}
+    efectos = analisis.efectos_principales(filas, mejores, sensibles)
+    analisis.guardar_json(efectos, DIR_RESULTADOS / "ajuste" / "efectos.json")
+    print("Efecto de cada parámetro sensible (desviación media por nivel):")
+    for e in efectos:
+        niveles = "  ".join(f"{n}: {d:.2f} %" for n, d in zip(e["niveles"], e["desv_media"]))
+        print(f"  {e['variante']:<9} {e['parametro']:<16} {niveles}   p = {e['p']:.2g}")
+    analisis.figura_mallas(filas, mejores, elegidas, DIR_RESULTADOS / "ajuste" / "figuras" / "mallas")
+    plt.show()
+    print("Parámetros finales de cada metaheurística (los que no dependen del tiempo ni de la reproducción):")
+    for v in METAHEURISTICAS:
+        par = asdict(parametros(v, elegidas[v], instancia(INSTANCIAS_PRACTICA[0]), TIEMPO_PEQUENA, {}))
+        par = {k: x for k, x in par.items() if not k.startswith(("tiempo_max", "max_"))}
+        print(f"  {v:<9} {par}")
 
 %% md
 ## 12. Etapa 8: experimento final

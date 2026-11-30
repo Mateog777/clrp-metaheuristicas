@@ -1,0 +1,54 @@
+{
+ "iteraciones": 19639,
+ "vnd_llamadas": 0,
+ "iteracion_mejor": 0,
+ "tiempo": 60.004,
+ "tiempo_mejor": 0.0,
+ "costo": 43209.29,
+ "referencia": null,
+ "brecha": null,
+ "depositos": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13
+ ],
+ "rutas": 77,
+ "factible_propio": true,
+ "factible_oficial": true,
+ "costo_oficial": 43209.29,
+ "experimento": "ajuste",
+ "variante": "tabu",
+ "etiqueta": "malla 4",
+ "config": {
+  "permanencia": [
+   7,
+   15
+  ],
+  "iter_sin_mejora": 200
+ },
+ "instancia": "diag_small_asym_vehicle_binding",
+ "semilla": 102,
+ "tiempo_limite": 60.0,
+ "tiempo_total": 60.02,
+ "hora": "2026-11-29 07:21:36",
+ "clave": "tabu__a912a5ad__diag_small_asym_vehicle_binding__s102",
+ "id_config": "a912a5ad",
+ "convergencia": [
+  [
+   1,
+   0.066,
+   43209.29
+  ]
+ ]
+}

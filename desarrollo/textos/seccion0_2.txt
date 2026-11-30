@@ -101,6 +101,8 @@ if "google.colab" in sys.modules:
 #   "final"       etapa 8: experimento final, línea base VND y ablación
 #   "reproducir"  repite corridas guardadas del experimento final con su
 #                 semilla y su número de iteraciones (con o sin visor)
+#   "analisis"    rehace las tablas, figuras y pruebas del experimento final
+#                 desde los puntos de control, sin correr nada
 MODO = "demo"
 VISOR = True             # visor en vivo; solo actúa en "demo" y "reproducir" (E10)
 
