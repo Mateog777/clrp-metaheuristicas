@@ -27,6 +27,7 @@
   },
   "confirmacion": [
     {
+      "paso": "confirmación",
       "variante": "genetico",
       "parametro": "k_memetico",
       "valor": 5,
@@ -37,6 +38,7 @@
       "cambia": false
     },
     {
+      "paso": "confirmación",
       "variante": "genetico",
       "parametro": "k_memetico",
       "valor": 20,
@@ -47,6 +49,7 @@
       "cambia": false
     },
     {
+      "paso": "confirmación",
       "variante": "aco",
       "parametro": "k_busqueda",
       "valor": 5,
@@ -57,6 +60,7 @@
       "cambia": false
     },
     {
+      "paso": "confirmación",
       "variante": "aco",
       "parametro": "k_busqueda",
       "valor": 20,
@@ -67,6 +71,7 @@
       "cambia": false
     },
     {
+      "paso": "confirmación",
       "variante": "aco",
       "parametro": "razon_factor",
       "valor": 1,
@@ -77,6 +82,7 @@
       "cambia": false
     },
     {
+      "paso": "confirmación",
       "variante": "aco",
       "parametro": "razon_factor",
       "valor": 4,
@@ -87,6 +93,7 @@
       "cambia": false
     },
     {
+      "paso": "confirmación",
       "variante": "tabu",
       "parametro": "mu",
       "valor": 50,
@@ -94,6 +101,42 @@
       "media_a": 2.950860859823329,
       "media_b": 2.2089603606811195,
       "p": 0.067626953125,
+      "cambia": false
+    },
+    {
+      "paso": "extensión",
+      "variante": "genetico",
+      "parametro": "c_mutacion",
+      "valor": 0.25,
+      "pares": 14,
+      "media_a": 1.8681554415097241,
+      "media_b": 1.2452368648651253,
+      "p": 0.013427734375,
+      "cambia": false
+    },
+    {
+      "paso": "extensión",
+      "variante": "tabu",
+      "parametro": "iter_sin_mejora",
+      "valor": 2000,
+      "pares": 14,
+      "media_a": 2.8525613301342907,
+      "media_b": 2.2089603606811195,
+      "p": 0.027707849358079864,
+      "cambia": false
+    },
+    {
+      "paso": "extensión",
+      "variante": "vns",
+      "parametro": "intensidad",
+      "valor": [
+        4,
+        12
+      ],
+      "pares": 14,
+      "media_a": 1.118706728441237,
+      "media_b": 0.6512789266391118,
+      "p": 0.0245361328125,
       "cambia": false
     }
   ],
