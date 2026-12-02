@@ -1,0 +1,108 @@
+{
+ "iteraciones": 7648,
+ "vnd_llamadas": 0,
+ "iteracion_mejor": 6134,
+ "tiempo": 60.012,
+ "tiempo_mejor": 52.44,
+ "costo": 42437.12,
+ "referencia": 41676.97,
+ "brecha": 1.8239,
+ "depositos": [
+  0,
+  1,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  10,
+  11,
+  12,
+  13,
+  14
+ ],
+ "rutas": 71,
+ "factible_propio": true,
+ "factible_oficial": true,
+ "costo_oficial": 42437.12,
+ "experimento": "final",
+ "variante": "tabu",
+ "etiqueta": "elegida",
+ "config": {
+  "permanencia": [
+   10,
+   20
+  ],
+  "iter_sin_mejora": 1000
+ },
+ "instancia": "mock_small_tight",
+ "semilla": 18,
+ "tiempo_limite": 60.0,
+ "tiempo_total": 60.06,
+ "hora": "2026-11-30 12:28:23",
+ "clave": "tabu__79400ed4__mock_small_tight__s18",
+ "id_config": "79400ed4",
+ "convergencia": [
+  [
+   1,
+   0.167,
+   44058.77
+  ],
+  [
+   241,
+   1.98,
+   42967.22
+  ],
+  [
+   242,
+   1.989,
+   42880.72
+  ],
+  [
+   243,
+   1.995,
+   42876.72
+  ],
+  [
+   244,
+   2.005,
+   42862.12
+  ],
+  [
+   245,
+   18.884,
+   42860.62
+  ],
+  [
+   246,
+   18.988,
+   42859.42
+  ],
+  [
+   247,
+   18.998,
+   42858.72
+  ],
+  [
+   1798,
+   28.911,
+   42484.62
+  ],
+  [
+   1799,
+   28.916,
+   42480.02
+  ],
+  [
+   6133,
+   52.435,
+   42471.12
+  ],
+  [
+   6134,
+   52.441,
+   42437.12
+  ]
+ ]
+}

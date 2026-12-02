@@ -1,0 +1,172 @@
+{
+ "iteraciones": 5320,
+ "vnd_llamadas": 0,
+ "iteracion_mejor": 2328,
+ "tiempo": 60.036,
+ "tiempo_mejor": 23.579,
+ "por_vecindario": {
+  "relocate": {
+   "intentos": 1341.0,
+   "fallidas": 0.0,
+   "movimientos": 7393.0,
+   "rechazos": 353542.0,
+   "mejoras": 10.0,
+   "monto": 2402.2
+  },
+  "swap": {
+   "intentos": 1331.0,
+   "fallidas": 0.0,
+   "movimientos": 7312.0,
+   "rechazos": 87576.0,
+   "mejoras": 6.0,
+   "monto": 133.4
+  },
+  "segmentos": {
+   "intentos": 1325.0,
+   "fallidas": 0.0,
+   "movimientos": 7198.0,
+   "rechazos": 31777.0,
+   "mejoras": 2.0,
+   "monto": 158.2
+  },
+  "deposito": {
+   "intentos": 1323.0,
+   "fallidas": 0.0,
+   "movimientos": 1323.0,
+   "rechazos": 0.0,
+   "mejoras": 2.0,
+   "monto": 122.2
+  }
+ },
+ "costo": 16271.05,
+ "referencia": 16271.05,
+ "brecha": 0.0,
+ "depositos": [
+  0,
+  1,
+  2
+ ],
+ "rutas": 13,
+ "factible_propio": true,
+ "factible_oficial": true,
+ "costo_oficial": 16271.05,
+ "experimento": "final",
+ "variante": "vns",
+ "etiqueta": "elegida",
+ "config": {
+  "k_max": 4,
+  "intensidad": [
+   3,
+   8
+  ]
+ },
+ "instancia": "mock_small_consolidation",
+ "semilla": 9,
+ "tiempo_limite": 60.0,
+ "tiempo_total": 60.13,
+ "hora": "2026-11-30 06:50:52",
+ "clave": "vns__24f4f24c__mock_small_consolidation__s9",
+ "id_config": "24f4f24c",
+ "convergencia": [
+  [
+   1,
+   0.074,
+   17985.25
+  ],
+  [
+   6,
+   0.128,
+   17934.45
+  ],
+  [
+   11,
+   0.165,
+   17925.65
+  ],
+  [
+   12,
+   0.169,
+   17885.35
+  ],
+  [
+   15,
+   0.193,
+   17828.85
+  ],
+  [
+   20,
+   0.25,
+   16836.15
+  ],
+  [
+   23,
+   0.278,
+   16734.45
+  ],
+  [
+   24,
+   0.282,
+   16717.95
+  ],
+  [
+   26,
+   0.292,
+   16694.75
+  ],
+  [
+   27,
+   0.301,
+   16631.45
+  ],
+  [
+   37,
+   0.441,
+   16629.65
+  ],
+  [
+   39,
+   0.457,
+   16605.85
+  ],
+  [
+   87,
+   0.99,
+   16561.95
+  ],
+  [
+   88,
+   0.998,
+   16457.05
+  ],
+  [
+   102,
+   1.14,
+   16400.65
+  ],
+  [
+   452,
+   5.007,
+   16384.55
+  ],
+  [
+   457,
+   5.068,
+   16371.15
+  ],
+  [
+   2278,
+   23.003,
+   16361.45
+  ],
+  [
+   2294,
+   23.157,
+   16283.15
+  ],
+  [
+   2328,
+   23.593,
+   16271.05
+  ]
+ ]
+}

@@ -1,0 +1,310 @@
+{
+  "diseno_i": {
+    "friedman": {
+      "estadistico": 9.23999999999998,
+      "p": 0.02626441798709087,
+      "rango_medio": [
+        2.1,
+        3.0,
+        3.2,
+        1.7
+      ]
+    },
+    "wilcoxon": [
+      {
+        "a": "genetico",
+        "b": "aco",
+        "media_a": -0.29448900000000006,
+        "media_b": 0.405745,
+        "p": 0.01953125
+      },
+      {
+        "a": "genetico",
+        "b": "tabu",
+        "media_a": -0.29448900000000006,
+        "media_b": 0.12238399999999997,
+        "p": 0.275390625
+      },
+      {
+        "a": "genetico",
+        "b": "vns",
+        "media_a": -0.29448900000000006,
+        "media_b": -1.13932,
+        "p": 0.322265625
+      },
+      {
+        "a": "aco",
+        "b": "tabu",
+        "media_a": 0.405745,
+        "media_b": 0.12238399999999997,
+        "p": 1.0
+      },
+      {
+        "a": "aco",
+        "b": "vns",
+        "media_a": 0.405745,
+        "media_b": -1.13932,
+        "p": 0.013671875
+      },
+      {
+        "a": "tabu",
+        "b": "vns",
+        "media_a": 0.12238399999999997,
+        "media_b": -1.13932,
+        "p": 0.001953125
+      }
+    ]
+  },
+  "diseno_ii": {
+    "mock_small_asym_depot_binding": [
+      {
+        "a": "genetico",
+        "b": "aco",
+        "instancia": "mock_small_asym_depot_binding",
+        "media_a": -0.5733666666666667,
+        "media_b": 0.2499533333333333,
+        "p": 2.438626624144956e-09
+      },
+      {
+        "a": "genetico",
+        "b": "tabu",
+        "instancia": "mock_small_asym_depot_binding",
+        "media_a": -0.5733666666666667,
+        "media_b": 0.5937266666666666,
+        "p": 1.3111030420756061e-08
+      },
+      {
+        "a": "genetico",
+        "b": "vns",
+        "instancia": "mock_small_asym_depot_binding",
+        "media_a": -0.5733666666666667,
+        "media_b": -0.6080633333333333,
+        "p": 0.8417992813302996
+      },
+      {
+        "a": "aco",
+        "b": "tabu",
+        "instancia": "mock_small_asym_depot_binding",
+        "media_a": 0.2499533333333333,
+        "media_b": 0.5937266666666666,
+        "p": 0.02415688464281263
+      },
+      {
+        "a": "aco",
+        "b": "vns",
+        "instancia": "mock_small_asym_depot_binding",
+        "media_a": 0.2499533333333333,
+        "media_b": -0.6080633333333333,
+        "p": 3.079702029115313e-08
+      },
+      {
+        "a": "tabu",
+        "b": "vns",
+        "instancia": "mock_small_asym_depot_binding",
+        "media_a": 0.5937266666666666,
+        "media_b": -0.6080633333333333,
+        "p": 2.6003576514464882e-08
+      }
+    ],
+    "mock_small_moderate": [
+      {
+        "a": "genetico",
+        "b": "aco",
+        "instancia": "mock_small_moderate",
+        "media_a": -1.08684,
+        "media_b": -0.45307333333333333,
+        "p": 3.805262810100767e-07
+      },
+      {
+        "a": "genetico",
+        "b": "tabu",
+        "instancia": "mock_small_moderate",
+        "media_a": -1.08684,
+        "media_b": -0.12323999999999999,
+        "p": 1.3111030420756061e-08
+      },
+      {
+        "a": "genetico",
+        "b": "vns",
+        "instancia": "mock_small_moderate",
+        "media_a": -1.08684,
+        "media_b": -0.24275333333333332,
+        "p": 9.533208511281681e-07
+      },
+      {
+        "a": "aco",
+        "b": "tabu",
+        "instancia": "mock_small_moderate",
+        "media_a": -0.45307333333333333,
+        "media_b": -0.12323999999999999,
+        "p": 0.005084221723644086
+      },
+      {
+        "a": "aco",
+        "b": "vns",
+        "instancia": "mock_small_moderate",
+        "media_a": -0.45307333333333333,
+        "media_b": -0.24275333333333332,
+        "p": 0.11881734448329707
+      },
+      {
+        "a": "tabu",
+        "b": "vns",
+        "instancia": "mock_small_moderate",
+        "media_a": -0.12323999999999999,
+        "media_b": -0.24275333333333332,
+        "p": 0.3710770321265142
+      }
+    ],
+    "mock_small_asym_vehicle_binding": [
+      {
+        "a": "genetico",
+        "b": "aco",
+        "instancia": "mock_small_asym_vehicle_binding",
+        "media_a": 0.9487500000000001,
+        "media_b": 0.6233299999999999,
+        "p": 0.00035638379914234935
+      },
+      {
+        "a": "genetico",
+        "b": "tabu",
+        "instancia": "mock_small_asym_vehicle_binding",
+        "media_a": 0.9487500000000001,
+        "media_b": 0.6437866666666667,
+        "p": 0.021506179932511887
+      },
+      {
+        "a": "genetico",
+        "b": "vns",
+        "instancia": "mock_small_asym_vehicle_binding",
+        "media_a": 0.9487500000000001,
+        "media_b": -1.6134533333333332,
+        "p": 3.019859359162157e-11
+      },
+      {
+        "a": "aco",
+        "b": "tabu",
+        "instancia": "mock_small_asym_vehicle_binding",
+        "media_a": 0.6233299999999999,
+        "media_b": 0.6437866666666667,
+        "p": 0.5894511694056184
+      },
+      {
+        "a": "aco",
+        "b": "vns",
+        "instancia": "mock_small_asym_vehicle_binding",
+        "media_a": 0.6233299999999999,
+        "media_b": -1.6134533333333332,
+        "p": 3.019859359162157e-11
+      },
+      {
+        "a": "tabu",
+        "b": "vns",
+        "instancia": "mock_small_asym_vehicle_binding",
+        "media_a": 0.6437866666666667,
+        "media_b": -1.6134533333333332,
+        "p": 3.6897258539809896e-11
+      }
+    ],
+    "mock_small_tight": [
+      {
+        "a": "genetico",
+        "b": "aco",
+        "instancia": "mock_small_tight",
+        "media_a": 1.8711066666666665,
+        "media_b": 2.716406666666667,
+        "p": 7.118594879682295e-09
+      },
+      {
+        "a": "genetico",
+        "b": "tabu",
+        "instancia": "mock_small_tight",
+        "media_a": 1.8711066666666665,
+        "media_b": 1.0799466666666668,
+        "p": 0.0006548646168546143
+      },
+      {
+        "a": "genetico",
+        "b": "vns",
+        "instancia": "mock_small_tight",
+        "media_a": 1.8711066666666665,
+        "media_b": -0.4142166666666667,
+        "p": 3.3383888204288e-11
+      },
+      {
+        "a": "aco",
+        "b": "tabu",
+        "instancia": "mock_small_tight",
+        "media_a": 2.716406666666667,
+        "media_b": 1.0799466666666668,
+        "p": 9.918628618948002e-11
+      },
+      {
+        "a": "aco",
+        "b": "vns",
+        "instancia": "mock_small_tight",
+        "media_a": 2.716406666666667,
+        "media_b": -0.4142166666666667,
+        "p": 3.019859359162157e-11
+      },
+      {
+        "a": "tabu",
+        "b": "vns",
+        "instancia": "mock_small_tight",
+        "media_a": 1.0799466666666668,
+        "media_b": -0.4142166666666667,
+        "p": 1.473317499078265e-07
+      }
+    ],
+    "mock_medium_loose": [
+      {
+        "a": "genetico",
+        "b": "aco",
+        "instancia": "mock_medium_loose",
+        "media_a": -2.1982333333333335,
+        "media_b": -2.2067400000000004,
+        "p": 0.4289633888604326
+      },
+      {
+        "a": "genetico",
+        "b": "tabu",
+        "instancia": "mock_medium_loose",
+        "media_a": -2.1982333333333335,
+        "media_b": -0.03772666666666667,
+        "p": 3.3383888204288e-11
+      },
+      {
+        "a": "genetico",
+        "b": "vns",
+        "instancia": "mock_medium_loose",
+        "media_a": -2.1982333333333335,
+        "media_b": -1.19175,
+        "p": 1.8730978430511631e-07
+      },
+      {
+        "a": "aco",
+        "b": "tabu",
+        "instancia": "mock_medium_loose",
+        "media_a": -2.2067400000000004,
+        "media_b": -0.03772666666666667,
+        "p": 1.77690788708274e-10
+      },
+      {
+        "a": "aco",
+        "b": "vns",
+        "instancia": "mock_medium_loose",
+        "media_a": -2.2067400000000004,
+        "media_b": -1.19175,
+        "p": 6.7362128931226e-06
+      },
+      {
+        "a": "tabu",
+        "b": "vns",
+        "instancia": "mock_medium_loose",
+        "media_a": -0.03772666666666667,
+        "media_b": -1.19175,
+        "p": 1.1936801001725348e-06
+      }
+    ]
+  }
+}

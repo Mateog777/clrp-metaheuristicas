@@ -1,0 +1,212 @@
+{
+ "iteraciones": 5877,
+ "vnd_llamadas": 0,
+ "iteracion_mejor": 1758,
+ "tiempo": 60.005,
+ "tiempo_mejor": 15.328,
+ "por_vecindario": {
+  "relocate": {
+   "intentos": 1485.0,
+   "fallidas": 0.0,
+   "movimientos": 8233.0,
+   "rechazos": 409284.0,
+   "mejoras": 14.0,
+   "monto": 929.4
+  },
+  "swap": {
+   "intentos": 1471.0,
+   "fallidas": 0.0,
+   "movimientos": 8103.0,
+   "rechazos": 103581.0,
+   "mejoras": 7.0,
+   "monto": 722.8
+  },
+  "segmentos": {
+   "intentos": 1464.0,
+   "fallidas": 0.0,
+   "movimientos": 8035.0,
+   "rechazos": 34431.0,
+   "mejoras": 6.0,
+   "monto": 84.8
+  },
+  "deposito": {
+   "intentos": 1457.0,
+   "fallidas": 0.0,
+   "movimientos": 1457.0,
+   "rechazos": 0.0,
+   "mejoras": 1.0,
+   "monto": 63.0
+  }
+ },
+ "costo": 16321.85,
+ "referencia": 16271.05,
+ "brecha": 0.3122,
+ "depositos": [
+  0,
+  1,
+  2
+ ],
+ "rutas": 13,
+ "factible_propio": true,
+ "factible_oficial": true,
+ "costo_oficial": 16321.85,
+ "experimento": "final",
+ "variante": "vns",
+ "etiqueta": "elegida",
+ "config": {
+  "k_max": 4,
+  "intensidad": [
+   3,
+   8
+  ]
+ },
+ "instancia": "mock_small_consolidation",
+ "semilla": 2,
+ "tiempo_limite": 60.0,
+ "tiempo_total": 60.03,
+ "hora": "2026-11-29 23:20:57",
+ "clave": "vns__24f4f24c__mock_small_consolidation__s2",
+ "id_config": "24f4f24c",
+ "convergencia": [
+  [
+   1,
+   0.097,
+   17737.95
+  ],
+  [
+   2,
+   0.102,
+   17509.25
+  ],
+  [
+   3,
+   0.107,
+   17366.85
+  ],
+  [
+   5,
+   0.117,
+   16797.85
+  ],
+  [
+   10,
+   0.149,
+   16770.85
+  ],
+  [
+   18,
+   0.217,
+   16707.85
+  ],
+  [
+   23,
+   0.259,
+   16690.65
+  ],
+  [
+   24,
+   0.264,
+   16657.55
+  ],
+  [
+   25,
+   0.267,
+   16655.85
+  ],
+  [
+   30,
+   0.3,
+   16653.85
+  ],
+  [
+   31,
+   0.306,
+   16653.75
+  ],
+  [
+   32,
+   0.309,
+   16645.95
+  ],
+  [
+   45,
+   0.4,
+   16636.45
+  ],
+  [
+   52,
+   0.465,
+   16624.55
+  ],
+  [
+   55,
+   0.483,
+   16619.55
+  ],
+  [
+   58,
+   0.508,
+   16578.85
+  ],
+  [
+   72,
+   0.641,
+   16505.95
+  ],
+  [
+   73,
+   0.648,
+   16431.55
+  ],
+  [
+   178,
+   1.44,
+   16430.75
+  ],
+  [
+   317,
+   2.679,
+   16415.35
+  ],
+  [
+   903,
+   7.898,
+   16412.85
+  ],
+  [
+   921,
+   8.098,
+   16392.65
+  ],
+  [
+   927,
+   8.176,
+   16388.95
+  ],
+  [
+   928,
+   8.18,
+   16388.15
+  ],
+  [
+   975,
+   8.759,
+   16385.35
+  ],
+  [
+   1293,
+   11.835,
+   16333.95
+  ],
+  [
+   1748,
+   15.26,
+   16324.95
+  ],
+  [
+   1758,
+   15.332,
+   16321.85
+  ]
+ ]
+}

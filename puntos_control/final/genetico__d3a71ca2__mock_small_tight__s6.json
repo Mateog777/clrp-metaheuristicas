@@ -1,0 +1,126 @@
+{
+ "iteraciones": 100,
+ "vnd_llamadas": 491,
+ "iteracion_mejor": 100,
+ "tiempo": 60.034,
+ "tiempo_mejor": 59.581,
+ "costo": 42422.46,
+ "referencia": 41676.97,
+ "brecha": 1.7887,
+ "depositos": [
+  0,
+  1,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14
+ ],
+ "rutas": 75,
+ "factible_propio": true,
+ "factible_oficial": true,
+ "costo_oficial": 42422.46,
+ "experimento": "final",
+ "variante": "genetico",
+ "etiqueta": "elegida",
+ "config": {
+  "tam_poblacion": 50,
+  "c_mutacion": 0.5
+ },
+ "instancia": "mock_small_tight",
+ "semilla": 6,
+ "tiempo_limite": 60.0,
+ "tiempo_total": 60.07,
+ "hora": "2026-11-30 03:59:10",
+ "clave": "genetico__d3a71ca2__mock_small_tight__s6",
+ "id_config": "d3a71ca2",
+ "convergencia": [
+  [
+   1,
+   0.419,
+   48391.97
+  ],
+  [
+   10,
+   1.509,
+   44637.17
+  ],
+  [
+   10,
+   1.627,
+   43794.67
+  ],
+  [
+   10,
+   2.53,
+   43784.17
+  ],
+  [
+   10,
+   3.003,
+   43450.58
+  ],
+  [
+   10,
+   3.43,
+   43266.16
+  ],
+  [
+   20,
+   11.438,
+   43087.36
+  ],
+  [
+   50,
+   29.809,
+   43007.06
+  ],
+  [
+   50,
+   30.518,
+   42838.66
+  ],
+  [
+   60,
+   35.18,
+   42789.36
+  ],
+  [
+   70,
+   38.448,
+   42734.56
+  ],
+  [
+   70,
+   41.33,
+   42565.06
+  ],
+  [
+   89,
+   47.203,
+   42536.76
+  ],
+  [
+   90,
+   47.28,
+   42498.36
+  ],
+  [
+   90,
+   47.946,
+   42474.66
+  ],
+  [
+   100,
+   59.584,
+   42422.46
+  ]
+ ]
+}

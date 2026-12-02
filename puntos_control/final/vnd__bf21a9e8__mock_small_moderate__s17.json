@@ -1,0 +1,48 @@
+{
+ "iteraciones": {
+  "relocate": 291,
+  "swap": 63,
+  "2opt": 2,
+  "2opt_estrella": 5
+ },
+ "vnd_llamadas": 1,
+ "iteracion_mejor": {
+  "relocate": 291,
+  "swap": 63,
+  "2opt": 2,
+  "2opt_estrella": 5
+ },
+ "tiempo": 0.876,
+ "tiempo_mejor": 0.876,
+ "costo": 43119.53,
+ "referencia": 40181.44,
+ "brecha": 7.3121,
+ "depositos": [
+  1,
+  2,
+  3,
+  4,
+  7,
+  8,
+  10,
+  11,
+  12,
+  13
+ ],
+ "rutas": 71,
+ "factible_propio": true,
+ "factible_oficial": true,
+ "costo_oficial": 43119.53,
+ "experimento": "final",
+ "variante": "vnd",
+ "etiqueta": "elegida",
+ "config": {},
+ "instancia": "mock_small_moderate",
+ "semilla": 17,
+ "tiempo_limite": 0.0,
+ "tiempo_total": 1.05,
+ "hora": "2026-11-30 11:48:44",
+ "clave": "vnd__bf21a9e8__mock_small_moderate__s17",
+ "id_config": "bf21a9e8",
+ "convergencia": []
+}
